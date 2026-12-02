@@ -1,14 +1,19 @@
-// ===== Impostazioni del sito: modifica solo qui =====
+// ===== Impostazioni del sito: modifica solo qui (oppure dal pannello Programmatore) =====
 
+// 1. SUPABASE (Database + Login per Regia/Admin e Programmatore)
+// Inserisci qui i dati del tuo progetto Supabase (Settings -> API)
+var SUPABASE_URL = "";
+var SUPABASE_ANON_KEY = "";
+
+// 2. YOUTUBE
 // ID del canale YouTube (inizia con "UC...")
 var CHANNEL_ID = "UC9AGO4T4UjaQx_KNArPCwuQ";
 
-// URL dello streaming radio.
-// ATTENZIONE: su GitHub Pages il sito è in HTTPS, quindi il browser blocca
-// gli stream "http://". Serve un indirizzo "https://" (vedi README).
-var STREAM = "http://95.231.252.179:3090/studio.mp3";
+// (Facoltativo) Chiave API YouTube Data v3 per importare con 1 click la lista video del canale nel pannello
+var YOUTUBE_API_KEY = "";
 
-// Pagina radio in http:// (file radio-http.html caricato su un hosting che serve in HTTP).
-// Se compilato, il pulsante Radio del sito apre questa pagina invece dello stream grezzo.
-// Esempio: "http://www.tuodominio.it/radio.html"
+// 3. RADIO
+// URL dello streaming radio.
+// ATTENZIONE: su GitHub Pages / HTTPS il browser blocca gli stream "http://".
+var STREAM = "http://95.231.252.179:3090/studio.mp3";
 var RADIO_PAGE = "";

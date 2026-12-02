@@ -1,145 +1,464 @@
-// Pannello regia: scrive data/stato.json e data/archivio.json nel repository tramite l'API di GitHub.
-// Il token è cifrato (AES-GCM, chiave da password con PBKDF2) e resta solo in questo browser.
+// Pannello Regia & Gestione con Supabase Auth e controllo ruoli ('admin' / 'programmatore')
 var $ = function (id) { return document.getElementById(id); };
-var CFG = null, archivio = [], statoSha = null, archSha = null;
-var KEY = "regia-cfg";
+var SESSION = null;
+var USER_ROLE = "admin";
+var archivio = [];
+var filtroCorrente = "tutti";
+var siteConfig = {
+  channel_id: (typeof CHANNEL_ID !== "undefined" ? CHANNEL_ID : ""),
+  youtube_api_key: (typeof YOUTUBE_API_KEY !== "undefined" ? YOUTUBE_API_KEY : ""),
+  stream_url: (typeof STREAM !== "undefined" ? STREAM : ""),
+  radio_page: (typeof RADIO_PAGE !== "undefined" ? RADIO_PAGE : "")
+};
 
-function msg(t, ok) { var m = $("msg"); m.textContent = t; m.className = ok ? "ok" : "err"; m.hidden = false; if (ok) setTimeout(function () { m.hidden = true; }, 6000); window.scrollTo(0, 0); }
+var HAS_SB = (typeof SUPABASE_URL !== "undefined" && SUPABASE_URL && typeof SUPABASE_ANON_KEY !== "undefined" && SUPABASE_ANON_KEY);
+var SB_URL = HAS_SB ? SUPABASE_URL.replace(/\/$/, "") : "";
+
+function msg(t, ok) {
+  var m = $("msg");
+  m.textContent = t;
+  m.className = ok ? "ok" : "err";
+  m.hidden = false;
+  if (ok) setTimeout(function () { m.hidden = true; }, 5000);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
 function show(id, on) { $(id).hidden = !on; }
-function idYT(v) { var l = riconosciLink(v); return l && l.tipo === "yt" ? l.id : ""; } // per l'archivio: solo YouTube
+function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+function idYT(v) { var l = riconosciLink(v); return l && l.tipo === "yt" ? l.id : ""; }
 
-/* ---- cifratura ---- */
-var enc = new TextEncoder(), dec = new TextDecoder();
-function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); }
-function unb64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
-function chiave(pass, salt) {
-  return crypto.subtle.importKey("raw", enc.encode(pass), "PBKDF2", false, ["deriveKey"]).then(function (k) {
-    return crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: 250000, hash: "SHA-256" }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
-  });
-}
-function cifra(obj, pass) {
-  var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  return chiave(pass, salt).then(function (k) { return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, k, enc.encode(JSON.stringify(obj))); })
-    .then(function (c) { return JSON.stringify({ s: b64(salt), i: b64(iv), c: b64(c) }); });
-}
-function decifra(txt, pass) {
-  var o = JSON.parse(txt);
-  return chiave(pass, unb64(o.s)).then(function (k) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(o.i) }, k, unb64(o.c)); })
-    .then(function (p) { return JSON.parse(dec.decode(p)); });
-}
-
-/* ---- API GitHub ---- */
-function api(path, opt) {
-  opt = opt || {};
-  return fetch("https://api.github.com/repos/" + CFG.repo + "/contents/" + path + (opt.method === "PUT" ? "" : "?ref=" + encodeURIComponent(CFG.branch) + "&t=" + Date.now()), {
-    method: opt.method || "GET",
-    headers: { "Authorization": "Bearer " + CFG.token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
-    body: opt.body, cache: "no-store"
+/* ---- Chiamate Supabase ---- */
+function sbAuth(endpoint, body) {
+  return fetch(SB_URL + "/auth/v1/" + endpoint, {
+    method: "POST",
+    headers: {
+      "apikey": SUPABASE_ANON_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body)
   }).then(function (r) {
-    if (r.status === 401) throw new Error("Token non valido o scaduto.");
-    if (r.status === 403 || r.status === 404) throw new Error("Nessun accesso a " + CFG.repo + " (controlla repository e permesso Contents: Read and write).");
-    if (r.status === 409 || r.status === 422) throw new Error("conflitto");
-    if (!r.ok) throw new Error("GitHub ha risposto " + r.status);
-    return r.json();
+    return r.json().then(function (data) {
+      if (!r.ok) throw new Error(data.error_description || data.msg || "Credenziali non valide");
+      return data;
+    });
   });
 }
-function leggiFile(path) {
-  return api(path).then(function (j) { return { sha: j.sha, dati: JSON.parse(dec.decode(unb64(j.content.replace(/\n/g, "")))) }; });
-}
-function scriviFile(path, dati, sha, testo) {
-  var body = { message: testo, branch: CFG.branch, content: b64(enc.encode(JSON.stringify(dati, null, 2) + "\n")) };
-  if (sha) body.sha = sha;
-  return api("data/" + path, { method: "PUT", body: JSON.stringify(body) }).then(function (j) { return j.content.sha; });
+
+function sbRest(path, opt) {
+  opt = opt || {};
+  var headers = {
+    "apikey": SUPABASE_ANON_KEY,
+    "Authorization": "Bearer " + (SESSION ? SESSION.access_token : SUPABASE_ANON_KEY),
+    "Content-Type": "application/json"
+  };
+  if (opt.prefer) headers["Prefer"] = opt.prefer;
+  return fetch(SB_URL + "/rest/v1/" + path, {
+    method: opt.method || "GET",
+    headers: headers,
+    body: opt.body ? JSON.stringify(opt.body) : undefined,
+    cache: "no-store"
+  }).then(function (r) {
+    if (r.status === 401 || r.status === 403) throw new Error("Permessi insufficienti o sessione scaduta.");
+    if (!r.ok) return r.text().then(function (txt) { throw new Error("Errore database (" + r.status + "): " + txt); });
+    if (r.status === 204) return null;
+    return r.text().then(function (t) { return t ? JSON.parse(t) : null; });
+  });
 }
 
-/* ---- stato ---- */
+/* ---- Sessione & Ruoli ---- */
+function salvaSessione(sess) {
+  SESSION = sess;
+  try { sessionStorage.setItem("tri_sb_session", JSON.stringify(sess)); } catch (e) {}
+}
+function leggiSessione() {
+  try {
+    var s = sessionStorage.getItem("tri_sb_session");
+    return s ? JSON.parse(s) : null;
+  } catch (e) { return null; }
+}
+function cancellaSessione() {
+  SESSION = null;
+  try { sessionStorage.removeItem("tri_sb_session"); } catch (e) {}
+}
+
+function verificaRuoloECarica() {
+  if (!SESSION || !SESSION.user) return Promise.reject(new Error("Sessione non valida"));
+  return sbRest("user_roles?user_id=eq." + encodeURIComponent(SESSION.user.id) + "&select=role")
+    .then(function (rows) {
+      if (!rows || !rows.length) {
+        throw new Error("Account autenticato ma nessun ruolo assegnato in 'user_roles'. Chiedi al programmatore.");
+      }
+      USER_ROLE = rows[0].role;
+      $("utente-email").textContent = SESSION.user.email + " ";
+      var badge = $("badge-ruolo");
+      if (USER_ROLE === "programmatore") {
+        badge.textContent = "Programmatore";
+        badge.className = "badge-ruolo prog";
+        show("sez-programmatore", true);
+      } else {
+        badge.textContent = "Admin";
+        badge.className = "badge-ruolo";
+        show("sez-programmatore", false);
+      }
+      show("sez-login", false);
+      show("pannello", true);
+      return Promise.all([caricaStato(), caricaArchivio(), caricaConfigTecnica()]);
+    });
+}
+
+/* ---- 1. Diretta ---- */
 function aggiornaForm() {
   var on = $("f-live").checked;
-  $("f-live-txt").textContent = on ? "In diretta" : "Non in diretta";
-  show("blocco-on", on); show("blocco-off", !on);
+  $("f-live-txt").textContent = on ? "IN DIRETTA (Attiva sul sito)" : "Diretta spenta (Offline)";
+  show("blocco-on", on);
+  show("blocco-off", !on);
 }
 function aggiornaRiconosci() {
   var v = $("f-link").value.trim(), r = $("f-riconosci");
   if (!v) { r.hidden = true; return; }
-  var l = riconosciLink(v); r.hidden = false;
+  var l = riconosciLink(v);
+  r.hidden = false;
   r.className = "riconosci " + (l ? "ok" : "no");
-  r.textContent = l ? "✓ Link " + l.nome + " riconosciuto" : "✗ Link non riconosciuto: usa un link di YouTube o Facebook";
+  r.textContent = l ? "✓ Link " + l.nome + " valido" : "✗ Inserisci un link YouTube o Facebook valido";
 }
 $("f-live").onchange = aggiornaForm;
 $("f-link").oninput = aggiornaRiconosci;
+
 function caricaStato() {
-  return leggiFile("data/stato.json").then(function (r) {
-    statoSha = r.sha; var s = r.dati;
+  return sbRest("diretta_stato?id=eq.1&select=*").then(function (rows) {
+    var s = (rows && rows[0]) || {};
     $("f-live").checked = !!s.live;
-    $("f-tit").value = s.titolo || ""; $("f-link").value = s.link || ""; $("f-msg").value = s.messaggio || "";
-    aggiornaForm(); aggiornaRiconosci();
+    $("f-tit").value = s.titolo || "";
+    $("f-link").value = s.link || "";
+    $("f-msg").value = s.messaggio || "";
+    aggiornaForm();
+    aggiornaRiconosci();
   });
 }
+
 $("b-stato").onclick = function () {
-  var live = $("f-live").checked, titolo = $("f-tit").value.trim(), link = $("f-link").value.trim();
-  if (live && !titolo) return msg("Scrivi il titolo della diretta.");
-  if (live && !riconosciLink(link)) return msg("Il link non è valido: serve un link di YouTube o Facebook.");
+  var live = $("f-live").checked;
+  var titolo = $("f-tit").value.trim();
+  var link = $("f-link").value.trim();
+  if (live && !titolo) return msg("Inserisci il titolo della diretta.");
+  if (live && !riconosciLink(link)) return msg("Inserisci un link valido di YouTube o Facebook.");
   var b = this; b.disabled = true;
-  var dati = { live: live, titolo: titolo, link: link, messaggio: $("f-msg").value.trim(), aggiornato: new Date().toISOString() };
-  scriviFile("stato.json", dati, statoSha, live ? "Diretta ON: " + titolo : "Diretta OFF")
-    .then(function (sha) { statoSha = sha; msg(live ? "Diretta pubblicata. Sul sito tra circa 1–2 minuti." : "Diretta terminata. Sul sito tra circa 1–2 minuti.", true); })
-    .catch(function (e) { if (e.message === "conflitto") { return caricaStato().then(function () { msg("Il file era cambiato: ricarico i valori, riprova."); }); } msg(e.message); })
-    .then(function () { b.disabled = false; });
+  sbRest("diretta_stato?id=eq.1", {
+    method: "PATCH",
+    prefer: "return=minimal",
+    body: {
+      live: live,
+      titolo: titolo,
+      link: link,
+      messaggio: $("f-msg").value.trim(),
+      aggiornato_at: new Date().toISOString()
+    }
+  }).then(function () {
+    msg(live ? "Diretta avviata! È già visibile sul sito." : "Diretta terminata. Il sito mostra ora lo stato offline.", true);
+  }).catch(function (e) {
+    msg(e.message);
+  }).then(function () { b.disabled = false; });
 };
 
-/* ---- archivio ---- */
-function disegnaArchivio() {
-  archivio.sort(function (a, b) { return (b.data || "").localeCompare(a.data || ""); });
-  var box = $("a-lista"); box.textContent = "";
-  if (!archivio.length) { box.textContent = "Nessun video in lista."; return; }
-  archivio.forEach(function (v, i) {
-    var r = document.createElement("div"); r.className = "riga";
-    var s = document.createElement("span"); s.textContent = (v.data ? v.data.slice(0, 10) + " · " : "") + (v.titolo || v.id);
-    var x = document.createElement("button"); x.className = "btn s"; x.textContent = "Togli";
-    x.onclick = function () { archivio.splice(i, 1); disegnaArchivio(); };
-    r.appendChild(s); r.appendChild(x); box.appendChild(r);
+/* ---- 2. Archivio Video YouTube ---- */
+function aggiornaContatori() {
+  var vis = archivio.filter(function (v) { return v.visibile; }).length;
+  $("cnt-tutti").textContent = archivio.length;
+  $("cnt-vis").textContent = vis;
+  $("cnt-nas").textContent = archivio.length - vis;
+}
+
+function renderArchivio() {
+  aggiornaContatori();
+  var box = $("a-lista");
+  var filtrati = archivio.filter(function (v) {
+    if (filtroCorrente === "visibili") return !!v.visibile;
+    if (filtroCorrente === "nascosti") return !v.visibile;
+    return true;
+  });
+
+  if (!filtrati.length) {
+    box.innerHTML = '<p class="nota">Nessun video in questa vista. Usa "Importa ultimi video dal canale YouTube" o aggiungine uno manualmente.</p>';
+    return;
+  }
+
+  box.innerHTML = filtrati.map(function (v) {
+    var d = v.data_pubblicazione ? v.data_pubblicazione.slice(0, 10) : "";
+    var cat = v.categoria ? " · " + v.categoria : "";
+    var visClass = v.visibile ? "on" : "off";
+    var visLabel = v.visibile ? "✓ Visibile sul sito" : "Nascosto";
+    return '<div class="riga" data-id="' + esc(v.youtube_id) + '">' +
+      '<div class="riga-info">' +
+        '<img class="riga-thumb" loading="lazy" alt="" src="https://i.ytimg.com/vi/' + esc(v.youtube_id) + '/mqdefault.jpg">' +
+        '<div class="riga-testo">' +
+          '<div class="riga-tit">' + esc(v.titolo || v.youtube_id) + '</div>' +
+          '<div class="riga-sub">' + esc(d + cat) + ' · ID: ' + esc(v.youtube_id) + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="riga-azioni">' +
+        '<button type="button" class="pill-vis ' + visClass + '" data-act="toggle">' + visLabel + '</button>' +
+        '<button type="button" class="btn s" style="padding:.28rem .55rem;font-size:.8rem" data-act="edit" title="Modifica titolo/categoria">✎</button>' +
+        '<button type="button" class="btn s" style="padding:.28rem .55rem;font-size:.8rem;border-color:#DC2626;color:#DC2626" data-act="del" title="Elimina dalla lista">✕</button>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+}
+
+$("a-lista").onclick = function (e) {
+  var btn = e.target.closest("button[data-act]");
+  if (!btn) return;
+  var riga = btn.closest(".riga");
+  var ytId = riga.dataset.id;
+  var item = archivio.find(function (x) { return x.youtube_id === ytId; });
+  if (!item) return;
+  var act = btn.dataset.act;
+
+  if (act === "toggle") {
+    var nuovoStato = !item.visibile;
+    btn.disabled = true;
+    sbRest("archivio_video?youtube_id=eq." + encodeURIComponent(ytId), {
+      method: "PATCH",
+      prefer: "return=minimal",
+      body: { visibile: nuovoStato }
+    }).then(function () {
+      item.visibile = nuovoStato;
+      renderArchivio();
+      msg(nuovoStato ? "Video reso VISIBILE sul sito." : "Video NASCOSTO dal sito.", true);
+    }).catch(function (err) { msg(err.message); btn.disabled = false; });
+  } else if (act === "edit") {
+    var nuovoTit = prompt("Modifica il titolo del video:", item.titolo || "");
+    if (nuovoTit === null) return;
+    var nuovaCat = prompt("Categoria (es. Consiglio Comunale, Eventi, Speciale):", item.categoria || "Consiglio Comunale");
+    if (nuovaCat === null) return;
+    sbRest("archivio_video?youtube_id=eq." + encodeURIComponent(ytId), {
+      method: "PATCH",
+      prefer: "return=minimal",
+      body: { titolo: nuovoTit.trim() || item.titolo, categoria: nuovaCat.trim() }
+    }).then(function () {
+      item.titolo = nuovoTit.trim() || item.titolo;
+      item.categoria = nuovaCat.trim();
+      renderArchivio();
+      msg("Dettagli video aggiornati.", true);
+    }).catch(function (err) { msg(err.message); });
+  } else if (act === "del") {
+    if (!confirm("Vuoi rimuovere definitivamente questo video dall'elenco del sito? (Resterà comunque su YouTube)")) return;
+    sbRest("archivio_video?youtube_id=eq." + encodeURIComponent(ytId), {
+      method: "DELETE"
+    }).then(function () {
+      archivio = archivio.filter(function (x) { return x.youtube_id !== ytId; });
+      renderArchivio();
+      msg("Video rimosso dall'elenco.", true);
+    }).catch(function (err) { msg(err.message); });
+  }
+};
+
+document.querySelectorAll(".filtri-arch button").forEach(function (b) {
+  b.onclick = function () {
+    document.querySelectorAll(".filtri-arch button").forEach(function (x) { x.classList.remove("attivo"); });
+    b.classList.add("attivo");
+    filtroCorrente = b.dataset.filtro;
+    renderArchivio();
+  };
+});
+
+function caricaArchivio() {
+  return sbRest("archivio_video?select=*&order=data_pubblicazione.desc").then(function (rows) {
+    archivio = rows || [];
+    renderArchivio();
   });
 }
-function caricaArchivio() {
-  return leggiFile("data/archivio.json").then(function (r) { archSha = r.sha; archivio = r.dati || []; disegnaArchivio(); });
-}
+
 $("b-aggiungi").onclick = function () {
   var id = idYT($("a-link").value);
-  if (!id) return msg("Il link YouTube non è valido.");
-  if (archivio.some(function (v) { return v.id === id; })) return msg("Questo video è già in lista.");
-  archivio.push({ id: id, titolo: $("a-tit").value.trim() || "Puntata", data: $("a-data").value || new Date().toISOString().slice(0, 10) });
-  $("a-link").value = $("a-tit").value = ""; disegnaArchivio();
-  msg("Aggiunto alla lista. Premi “Pubblica archivio” per salvarlo.", true);
-};
-$("b-archivio").onclick = function () {
+  if (!id) return msg("Inserisci un link o un ID YouTube valido.");
+  if (archivio.some(function (v) { return v.youtube_id === id; })) return msg("Questo video è già presente nella lista sottostante.");
+  var titolo = $("a-tit").value.trim() || "Seduta / Evento";
+  var dataPub = $("a-data").value || new Date().toISOString().slice(0, 10);
+  var cat = $("a-cat").value;
   var b = this; b.disabled = true;
-  scriviFile("archivio.json", archivio, archSha, "Archivio aggiornato dal pannello")
-    .then(function (sha) { archSha = sha; msg("Archivio pubblicato.", true); })
-    .catch(function (e) { if (e.message === "conflitto") { return caricaArchivio().then(function () { msg("Un nuovo video è stato aggiunto in automatico: ricontrolla la lista e ripubblica."); }); } msg(e.message); })
+
+  var nuovo = {
+    youtube_id: id,
+    titolo: titolo,
+    data_pubblicazione: dataPub,
+    categoria: cat,
+    visibile: true
+  };
+
+  sbRest("archivio_video", {
+    method: "POST",
+    prefer: "return=representation",
+    body: nuovo
+  }).then(function (res) {
+    archivio.unshift((res && res[0]) || nuovo);
+    $("a-link").value = "";
+    $("a-tit").value = "";
+    renderArchivio();
+    msg("Video aggiunto e pubblicato nell'archivio!", true);
+  }).catch(function (e) {
+    msg(e.message);
+  }).then(function () { b.disabled = false; });
+};
+
+/* ---- Importazione video dal canale YouTube ---- */
+$("b-sync-yt").onclick = function () {
+  var chId = siteConfig.channel_id;
+  if (!chId || chId.indexOf("UC") !== 0) {
+    return msg("Channel ID YouTube non configurato (chiedi al programmatore).");
+  }
+  var b = this; b.disabled = true;
+  $("sync-info").textContent = "Recupero video dal canale in corso...";
+
+  // Se c'è una YouTube Data API Key, usiamo la playlist Uploads ("UU" + channel_id senza "UC") per prendere fino a 50 video
+  if (siteConfig.youtube_api_key) {
+    var uploadsId = "UU" + chId.slice(2);
+    var apiUrl = "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=" +
+      encodeURIComponent(uploadsId) + "&key=" + encodeURIComponent(siteConfig.youtube_api_key);
+    fetch(apiUrl).then(function (r) {
+      if (!r.ok) throw new Error("YouTube API HTTP " + r.status);
+      return r.json();
+    }).then(function (data) {
+      var items = (data.items || []).map(function (it) {
+        var sn = it.snippet || {};
+        var vid = sn.resourceId && sn.resourceId.videoId;
+        return vid ? {
+          youtube_id: vid,
+          titolo: sn.title || "Video YouTube",
+          data_pubblicazione: (sn.publishedAt || "").slice(0, 10),
+          categoria: "Consiglio Comunale",
+          visibile: false // Di default importati come NASCOSTI così l'admin decide quali attivare!
+        } : null;
+      }).filter(Boolean);
+      return salvaNuoviDaYouTube(items);
+    }).catch(function (e) {
+      msg("Errore importazione YouTube API: " + e.message);
+      $("sync-info").textContent = "";
+    }).then(function () { b.disabled = false; });
+  } else {
+    // Senza API Key: usa il feed XML pubblico tramite corsproxy / rss2json gratuito (ultimi 15 video)
+    var feedUrl = "https://www.youtube.com/feeds/videos.xml?channel_id=" + encodeURIComponent(chId);
+    fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(feedUrl))
+      .then(function (r) {
+        if (!r.ok) throw new Error("Feed YouTube non raggiungibile");
+        return r.json();
+      })
+      .then(function (data) {
+        if (data.status !== "ok") throw new Error("Impossibile leggere il feed del canale");
+        var items = (data.items || []).map(function (it) {
+          var id = idYT(it.link);
+          return id ? {
+            youtube_id: id,
+            titolo: it.title || "Video YouTube",
+            data_pubblicazione: (it.pubDate || "").slice(0, 10),
+            categoria: "Consiglio Comunale",
+            visibile: false // Importati come NASCOSTI: l'admin li spunta per renderli visibili
+          } : null;
+        }).filter(Boolean);
+        return salvaNuoviDaYouTube(items);
+      })
+      .catch(function (e) {
+        msg("Importazione automatica non riuscita (" + e.message + "). Puoi inserire il link manualmente qui sotto oppure chiedere al programmatore di inserire la YouTube API Key.");
+        $("sync-info").textContent = "";
+      })
+      .then(function () { b.disabled = false; });
+  }
+};
+
+function salvaNuoviDaYouTube(items) {
+  var esistenti = new Set(archivio.map(function (v) { return v.youtube_id; }));
+  var nuovi = items.filter(function (v) { return !esistenti.has(v.youtube_id); });
+  if (!nuovi.length) {
+    $("sync-info").textContent = "Nessun nuovo video trovato.";
+    msg("La lista è già aggiornata con gli ultimi video del canale.", true);
+    return Promise.resolve();
+  }
+  return sbRest("archivio_video", {
+    method: "POST",
+    prefer: "return=representation",
+    body: nuovi
+  }).then(function (inseriti) {
+    archivio = (inseriti || nuovi).concat(archivio);
+    archivio.sort(function (a, b) { return (b.data_pubblicazione || "").localeCompare(a.data_pubblicazione || ""); });
+    renderArchivio();
+    $("sync-info").textContent = "Importati " + nuovi.length + " nuovi video (nascosti di default).";
+    msg("Importati " + nuovi.length + " nuovi video dal canale! Spunta quelli che vuoi rendere visibili sul sito.", true);
+  });
+}
+
+/* ---- 3. Sezione Tecnica Programmatore ---- */
+function caricaConfigTecnica() {
+  return sbRest("site_config?id=eq.1&select=*").then(function (rows) {
+    if (rows && rows[0]) {
+      siteConfig.channel_id = rows[0].channel_id || siteConfig.channel_id;
+      siteConfig.stream_url = rows[0].stream_url || siteConfig.stream_url;
+      siteConfig.radio_page = rows[0].radio_page || "";
+      if (rows[0].youtube_api_key) siteConfig.youtube_api_key = rows[0].youtube_api_key;
+    }
+    if (USER_ROLE === "programmatore") {
+      $("p-channel").value = siteConfig.channel_id || "";
+      $("p-ytkey").value = siteConfig.youtube_api_key || "";
+      $("p-stream").value = siteConfig.stream_url || "";
+      $("p-radiopage").value = siteConfig.radio_page || "";
+    }
+  }).catch(function () {});
+}
+
+$("b-salva-prog").onclick = function () {
+  if (USER_ROLE !== "programmatore") return msg("Azione consentita solo al programmatore.");
+  var b = this; b.disabled = true;
+  var payload = {
+    channel_id: $("p-channel").value.trim(),
+    youtube_api_key: $("p-ytkey").value.trim(),
+    stream_url: $("p-stream").value.trim(),
+    radio_page: $("p-radiopage").value.trim()
+  };
+  sbRest("site_config?id=eq.1", {
+    method: "PATCH",
+    prefer: "return=minimal",
+    body: payload
+  }).then(function () {
+    Object.assign(siteConfig, payload);
+    msg("Configurazione tecnica salvata con successo.", true);
+  }).catch(function (e) {
+    msg(e.message);
+  }).then(function () { b.disabled = false; });
+};
+
+/* ---- Avvio ---- */
+if (!HAS_SB) {
+  show("sez-no-sb", true);
+} else {
+  var saved = leggiSessione();
+  if (saved) {
+    SESSION = saved;
+    verificaRuoloECarica().catch(function () {
+      cancellaSessione();
+      show("sez-login", true);
+    });
+  } else {
+    show("sez-login", true);
+  }
+}
+
+$("b-login").onclick = function () {
+  var email = $("l-email").value.trim();
+  var pass = $("l-pass").value;
+  if (!email || !pass) return msg("Inserisci email e password.");
+  var b = this; b.disabled = true;
+  sbAuth("token?grant_type=password", { email: email, password: pass })
+    .then(function (sess) {
+      salvaSessione(sess);
+      $("l-pass").value = "";
+      return verificaRuoloECarica();
+    })
+    .catch(function (e) {
+      cancellaSessione();
+      msg(e.message);
+    })
     .then(function () { b.disabled = false; });
 };
 
-/* ---- accesso ---- */
-function entra() {
-  show("sez-setup", false); show("sez-login", false); show("pannello", true);
-  return Promise.all([caricaStato(), caricaArchivio()]).catch(function (e) { msg(e.message); });
-}
-function guess() { var m = location.hostname.match(/^([^.]+)\.github\.io$/), p = location.pathname.split("/")[1]; return m && p && p !== "studio-q7x4k2" ? m[1] + "/" + p : ""; }
-var salvato = null; try { salvato = localStorage.getItem(KEY); } catch (e) {}
-if (salvato) show("sez-login", true); else { show("sez-setup", true); $("s-repo").value = guess(); }
-
-$("b-setup").onclick = function () {
-  var c = { repo: $("s-repo").value.trim(), branch: $("s-branch").value.trim() || "main", token: $("s-token").value.trim() }, pass = $("s-pass").value;
-  if (!/^[\w.-]+\/[\w.-]+$/.test(c.repo) || !c.token || pass.length < 6) return msg("Compila repository e token, e scegli una password di almeno 6 caratteri.");
-  CFG = c;
-  api("data/stato.json").then(function () { return cifra(c, pass); }).then(function (t) {
-    try { localStorage.setItem(KEY, t); } catch (e) { msg("Il browser non permette di salvare: dovrai reinserire il token ogni volta.", true); }
-    $("s-token").value = $("s-pass").value = ""; return entra();
-  }).catch(function (e) { CFG = null; msg(e.message); });
-};
-$("b-login").onclick = function () {
-  decifra(salvato, $("l-pass").value).then(function (c) { CFG = c; $("l-pass").value = ""; return entra(); })
-    .catch(function () { msg("Password errata."); });
-};
 $("l-pass").addEventListener("keydown", function (e) { if (e.key === "Enter") $("b-login").click(); });
-$("b-esci").onclick = function () { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); };
+$("b-esci").onclick = function () {
+  cancellaSessione();
+  location.reload();
+};
