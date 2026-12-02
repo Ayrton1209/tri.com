@@ -1,7 +1,7 @@
 // ===== Impostazioni del sito: modifica solo qui =====
 
 // ID del canale YouTube (inizia con "UC...")
-var CHANNEL_ID = "INSERISCI_ID_CANALE";
+var CHANNEL_ID = "UC9AGO4T4UjaQx_KNArPCwuQ";
 
 // URL dello streaming radio.
 // ATTENZIONE: su GitHub Pages il sito è in HTTPS, quindi il browser blocca
