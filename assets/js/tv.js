@@ -44,9 +44,22 @@ function esc(s) {
   return d.innerHTML;
 }
 
-function idValidoYT(val) {
-  var l = riconosciLink(val);
-  return (l && l.tipo === "yt") ? l.id : "";
+function risolviElementoArchivio(row) {
+  var rawIdOrUrl = (row.youtube_id || row.id || row.link || row.url || "").trim();
+  var parsed = riconosciLink(rawIdOrUrl);
+  if (!parsed) return null;
+  return {
+    tipo: parsed.tipo,
+    nome: parsed.nome,
+    id: parsed.id,
+    embed: parsed.embed,
+    extUrl: (row.link && /^https?:\/\//i.test(row.link)) ? row.link.trim() : parsed.url,
+    thumb: parsed.thumb || "",
+    titolo: row.titolo || (parsed.tipo === "fb" ? "Diretta / Video Facebook" : "Seduta / Evento"),
+    data: row.data_pubblicazione || row.data || "",
+    categoria: row.categoria || "",
+    visibile: row.visibile !== false
+  };
 }
 
 /* ---------- CONFIGURAZIONE DINAMICA (opzionale da Supabase) ---------- */
@@ -120,9 +133,10 @@ function playlistFallback() {
 
 function riproduci(v) {
   archPlayer.hidden = false;
-  archFrame.src = "https://www.youtube.com/embed/" + v.id + "?autoplay=1&rel=0";
+  archFrame.src = v.embed;
   $("arch-titolo").textContent = v.titolo || "";
-  $("arch-yt").href = "https://www.youtube.com/watch?v=" + v.id;
+  $("arch-yt").href = v.extUrl;
+  $("arch-yt").textContent = v.tipo === "fb" ? "Apri su Facebook →" : "Guarda su YouTube →";
   archPlayer.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
@@ -130,24 +144,24 @@ function caricaArchivio() {
   if (archCaricato) return;
   archCaricato = true;
   var p = HAS_SB
-    ? sbFetch("archivio_video?visibile=eq.true&select=youtube_id,titolo,data_pubblicazione,categoria&order=data_pubblicazione.desc").then(function (rows) {
-        return (rows || []).map(function (r) {
-          return { id: r.youtube_id, titolo: r.titolo, data: r.data_pubblicazione, categoria: r.categoria, visibile: true };
-        });
-      })
+    ? sbFetch("archivio_video?visibile=eq.true&select=*&order=data_pubblicazione.desc")
     : leggiLocale("archivio.json");
 
-  p.then(function (lista) {
-    lista = (lista || []).filter(function (v) {
-      return v && idValidoYT(v.id) && v.visibile !== false;
-    });
+  p.then(function (rows) {
+    var lista = (rows || [])
+      .map(risolviElementoArchivio)
+      .filter(function (v) { return v && v.visibile; });
+
     if (!lista.length) return playlistFallback();
     lista.sort(function (a, b) { return (b.data || "").localeCompare(a.data || ""); });
     archGrid.innerHTML = lista.map(function (v, i) {
       var d = v.data ? new Date(v.data).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" }) : "";
-      var cat = v.categoria ? " · " + v.categoria : "";
-      return '<button class="vid" data-i="' + i + '"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + esc(v.id) + '/mqdefault.jpg">' +
-        '<span class="vt">' + esc(v.titolo || "Seduta / Evento") + '</span><span class="vd">' + esc(d + cat) + '</span></button>';
+      var cat = (v.categoria ? " · " + v.categoria : "") + (v.tipo === "fb" ? " · Facebook" : "");
+      var thumbHtml = v.tipo === "yt" && v.thumb
+        ? '<img loading="lazy" alt="" src="' + esc(v.thumb) + '">'
+        : '<div style="display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;background:#1877F2;color:#fff;font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:.95rem;letter-spacing:.04em">FACEBOOK LIVE</div>';
+      return '<button class="vid" data-i="' + i + '">' + thumbHtml +
+        '<span class="vt">' + esc(v.titolo) + '</span><span class="vd">' + esc(d + cat) + '</span></button>';
     }).join("");
     archGrid.onclick = function (e) {
       var b = e.target.closest(".vid");

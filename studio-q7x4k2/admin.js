@@ -25,7 +25,10 @@ function msg(t, ok) {
 }
 function show(id, on) { $(id).hidden = !on; }
 function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
-function idYT(v) { var l = riconosciLink(v); return l && l.tipo === "yt" ? l.id : ""; }
+
+function parseMedia(v) {
+  return riconosciLink(v);
+}
 
 /* ---- Headers Supabase compatibili con sb_publishable_ e JWT ---- */
 function buildHeaders(useUserToken, extra) {
@@ -180,7 +183,7 @@ $("b-stato").onclick = function () {
   }).then(function () { b.disabled = false; });
 };
 
-/* ---- 2. Archivio Video YouTube ---- */
+/* ---- 2. Archivio Video YouTube & Dirette Facebook ---- */
 function aggiornaContatori() {
   var vis = archivio.filter(function (v) { return v.visibile; }).length;
   $("cnt-tutti").textContent = archivio.length;
@@ -198,21 +201,28 @@ function renderArchivio() {
   });
 
   if (!filtrati.length) {
-    box.innerHTML = '<p class="nota">Nessun video in questa vista. Usa "Importa ultimi video dal canale YouTube" o aggiungine uno manualmente.</p>';
+    box.innerHTML = '<p class="nota">Nessun video o diretta in archivio. Usa "+ Aggiungi video o diretta (YouTube o Facebook)" oppure importa da YouTube.</p>';
     return;
   }
 
   box.innerHTML = filtrati.map(function (v) {
+    var p = parseMedia(v.youtube_id);
+    var isFb = p && p.tipo === "fb";
     var d = v.data_pubblicazione ? v.data_pubblicazione.slice(0, 10) : "";
+    var plat = isFb ? "Facebook" : "YouTube";
     var cat = v.categoria ? " · " + v.categoria : "";
     var visClass = v.visibile ? "on" : "off";
     var visLabel = v.visibile ? "✓ Visibile sul sito" : "Nascosto";
+    var thumbHtml = isFb
+      ? '<div class="riga-thumb" style="display:flex;align-items:center;justify-content:center;background:#1877F2;color:#fff;font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:.72rem">FB</div>'
+      : '<img class="riga-thumb" loading="lazy" alt="" src="https://i.ytimg.com/vi/' + esc(v.youtube_id) + '/mqdefault.jpg">';
+
     return '<div class="riga" data-id="' + esc(v.youtube_id) + '">' +
       '<div class="riga-info">' +
-        '<img class="riga-thumb" loading="lazy" alt="" src="https://i.ytimg.com/vi/' + esc(v.youtube_id) + '/mqdefault.jpg">' +
+        thumbHtml +
         '<div class="riga-testo">' +
           '<div class="riga-tit">' + esc(v.titolo || v.youtube_id) + '</div>' +
-          '<div class="riga-sub">' + esc(d + cat) + ' · ID: ' + esc(v.youtube_id) + '</div>' +
+          '<div class="riga-sub">' + esc(plat + cat + (d ? " · " + d : "")) + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="riga-azioni">' +
@@ -243,10 +253,10 @@ $("a-lista").onclick = function (e) {
     }).then(function () {
       item.visibile = nuovoStato;
       renderArchivio();
-      msg(nuovoStato ? "Video reso VISIBILE sul sito." : "Video NASCOSTO dal sito.", true);
+      msg(nuovoStato ? "Elemento reso VISIBILE nell'archivio del sito." : "Elemento NASCOSTO dall'archivio del sito.", true);
     }).catch(function (err) { msg(err.message); btn.disabled = false; });
   } else if (act === "edit") {
-    var nuovoTit = prompt("Modifica il titolo del video:", item.titolo || "");
+    var nuovoTit = prompt("Modifica il titolo:", item.titolo || "");
     if (nuovoTit === null) return;
     var nuovaCat = prompt("Categoria (es. Consiglio Comunale, Eventi, Speciale):", item.categoria || "Consiglio Comunale");
     if (nuovaCat === null) return;
@@ -258,16 +268,16 @@ $("a-lista").onclick = function (e) {
       item.titolo = nuovoTit.trim() || item.titolo;
       item.categoria = nuovaCat.trim();
       renderArchivio();
-      msg("Dettagli video aggiornati.", true);
+      msg("Dettagli aggiornati.", true);
     }).catch(function (err) { msg(err.message); });
   } else if (act === "del") {
-    if (!confirm("Vuoi rimuovere definitivamente questo video dall'elenco del sito? (Resterà comunque su YouTube)")) return;
+    if (!confirm("Vuoi rimuovere definitivamente questo elemento dall'archivio del sito?")) return;
     sbRest("archivio_video?youtube_id=eq." + encodeURIComponent(ytId), {
       method: "DELETE"
     }).then(function () {
       archivio = archivio.filter(function (x) { return x.youtube_id !== ytId; });
       renderArchivio();
-      msg("Video rimosso dall'elenco.", true);
+      msg("Elemento rimosso dall'archivio.", true);
     }).catch(function (err) { msg(err.message); });
   }
 };
@@ -289,16 +299,22 @@ function caricaArchivio() {
 }
 
 $("b-aggiungi").onclick = function () {
-  var id = idYT($("a-link").value);
-  if (!id) return msg("Inserisci un link o un ID YouTube valido.");
-  if (archivio.some(function (v) { return v.youtube_id === id; })) return msg("Questo video è già presente nella lista sottostante.");
-  var titolo = $("a-tit").value.trim() || "Seduta / Evento";
+  var rawInput = $("a-link").value.trim();
+  var parsed = parseMedia(rawInput);
+  if (!parsed) return msg("Inserisci un link o ID YouTube valido oppure un link Facebook valido.");
+
+  var storedId = parsed.tipo === "yt" ? parsed.id : parsed.url;
+  if (archivio.some(function (v) { return v.youtube_id === storedId; })) {
+    return msg("Questo video o diretta è già presente nell'archivio.");
+  }
+
+  var titolo = $("a-tit").value.trim() || (parsed.tipo === "fb" ? "Diretta Facebook – Seduta / Evento" : "Seduta / Evento");
   var dataPub = $("a-data").value || new Date().toISOString().slice(0, 10);
   var cat = $("a-cat").value;
   var b = this; b.disabled = true;
 
   var nuovo = {
-    youtube_id: id,
+    youtube_id: storedId,
     titolo: titolo,
     data_pubblicazione: dataPub,
     categoria: cat,
@@ -314,7 +330,7 @@ $("b-aggiungi").onclick = function () {
     $("a-link").value = "";
     $("a-tit").value = "";
     renderArchivio();
-    msg("Video aggiunto e pubblicato nell'archivio!", true);
+    msg(parsed.tipo === "fb" ? "Diretta/video Facebook aggiunto all'archivio!" : "Video YouTube aggiunto all'archivio!", true);
   }).catch(function (e) {
     msg(e.message);
   }).then(function () { b.disabled = false; });
@@ -363,7 +379,8 @@ $("b-sync-yt").onclick = function () {
       .then(function (data) {
         if (data.status !== "ok") throw new Error("Impossibile leggere il feed del canale");
         var items = (data.items || []).map(function (it) {
-          var id = idYT(it.link);
+          var p = parseMedia(it.link);
+          var id = p && p.tipo === "yt" ? p.id : "";
           return id ? {
             youtube_id: id,
             titolo: it.title || "Video YouTube",
