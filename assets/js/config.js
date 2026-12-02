@@ -3,7 +3,7 @@
 // 1. SUPABASE (Database + Login per Regia/Admin e Programmatore)
 // Inserisci qui i dati del tuo progetto Supabase (Settings -> API)
 var SUPABASE_URL = "https://zhovlfbxncuoqbwhnehr.supabase.co";
-var SUPABASE_ANON_KEY = "";
+var SUPABASE_ANON_KEY = "sb_secret_UEqF4ix_283aaOaovswSNg_Xzo4bCpV";
 
 // 2. YOUTUBE
 // ID del canale YouTube (inizia con "UC...")
