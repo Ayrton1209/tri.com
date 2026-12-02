@@ -123,6 +123,7 @@ a.card .vai{display:inline-block;margin-top:.6rem;font-family:"Archivo",Arial,sa
 .vid:hover,.vid:focus-visible{transform:translateY(-3px);box-shadow:0 14px 28px -18px rgba(11,37,64,.6);outline:2px solid var(--onda)}
 .vid .vid-poster{width:100%;aspect-ratio:16/9;background:linear-gradient(155deg,var(--mare) 0%,var(--onda) 100%);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .vid .vid-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.vid .vid-poster .vid-prev{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2;pointer-events:none;background:#000}
 .vid .vid-poster .vid-tag{position:relative;z-index:1;font-family:"Archivo",Arial,sans-serif;font-weight:800;font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(11,37,64,.78);padding:.35rem .7rem;border-radius:2px;border:1px solid rgba(255,255,255,.24)}
 .vid .vt{font-family:"Archivo",Arial,sans-serif;font-weight:700;font-size:.95rem;line-height:1.3;padding:.2rem .8rem 0;color:var(--mare)}
 .vid .vd{font-size:.85rem;padding:0 .8rem;color:#52667A}

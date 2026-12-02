@@ -156,7 +156,9 @@ function caricaArchivio() {
       var cat = (v.categoria ? " · " + v.categoria : "") + (v.tipo === "fb" ? " · Facebook" : "");
       var posterHtml = v.tipo === "yt" && v.thumb
         ? '<div class="vid-poster"><img loading="lazy" alt="" src="' + esc(v.thumb) + '"></div>'
-        : '<div class="vid-poster"><span class="vid-tag">Diretta Facebook</span></div>';
+        : '<div class="vid-poster"><span class="vid-tag">Diretta Facebook</span>' +
+          (v.tipo === "fb" ? '<iframe class="vid-prev" loading="lazy" tabindex="-1" aria-hidden="true" title="" scrolling="no" src="' + esc(v.embed.replace("autoplay=true", "autoplay=false")) + '"></iframe>' : '') +
+          '</div>';
       return '<button class="vid" data-i="' + i + '">' + posterHtml +
         '<span class="vt">' + esc(v.titolo) + '</span><span class="vd">' + esc(d + cat) + '</span></button>';
     }).join("");
