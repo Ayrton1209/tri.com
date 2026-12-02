@@ -20,7 +20,7 @@ function aggiornLinkCanale() {
 aggiornLinkCanale();
 
 function sbFetch(path) {
-  var base = SUPABASE_URL.replace(/\//$/, "");
+  var base = SUPABASE_URL.replace(/\/$/, "");
   return fetch(base + "/rest/v1/" + path, {
     headers: {
       "apikey": SUPABASE_ANON_KEY,
