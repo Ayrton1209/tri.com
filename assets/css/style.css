@@ -163,10 +163,10 @@ a.card .vai{display:inline-block;margin-top:.6rem;font-family:"Archivo",Arial,sa
 body.tema-radio{overflow-x:hidden;--blu:#1D46A3;--blu2:#2556B5;--giallo:#F7D21E;--crema:#FFF6C9;--mare:#1D46A3;--onda:#2556B5;--cielo:#FFF6C9;--chiaro:#FFE680;--grigio:#DCE6FF;--linea:#E8D77A;--testo:#16264F;--segnale:#F7D21E;
   font-family:"Nunito","Trebuchet MS",Arial,sans-serif;font-size:1.1rem;background:var(--crema)}
 .tema-radio h1,.tema-radio h2,.tema-radio h3,.tema-radio .logo,.tema-radio nav,.tema-radio button,.tema-radio .eyebrow,.tema-radio .btn{font-family:"Rubik","Nunito",Arial,sans-serif}
-.tema-radio header{background:var(--blu2);padding:.5rem 1.25rem;backdrop-filter:none}
+.tema-radio header{background:var(--blu2);padding:.85rem 1.25rem .8rem;backdrop-filter:none}
 .tema-radio header::after{height:5px;background:repeating-linear-gradient(135deg,var(--giallo) 0 14px,var(--blu) 14px 28px)}
 .tema-radio .logo{text-transform:none;letter-spacing:0}
-.tema-radio .logo img{width:auto;height:60px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25));transform:rotate(-3deg);transition:transform .25s}
+.tema-radio .logo img{width:auto;height:62px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25));transform:rotate(-2deg);transition:transform .25s}
 .tema-radio .logo:hover img{transform:rotate(2deg) scale(1.05)}
 .tema-radio nav{text-transform:none;letter-spacing:0;font-size:.95rem;font-weight:700;gap:.35rem;align-items:center}
 .tema-radio main{overflow:hidden}
@@ -184,7 +184,7 @@ body.tema-radio{overflow-x:hidden;--blu:#1D46A3;--blu2:#2556B5;--giallo:#F7D21E;
 .radio-hero .lead{max-width:44ch;font-size:1.2rem;color:var(--grigio)}
 .sticker-wrap{position:relative;display:grid;place-items:center;width:clamp(210px,31vw,350px);aspect-ratio:1}
 .sticker-wrap::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE978,#F7D21E 55%,#E3B90A);box-shadow:0 0 0 10px rgba(247,210,30,.22)}
-.radio-hero .sticker{position:relative;width:84%;height:auto;display:block;transform:rotate(4deg);filter:drop-shadow(0 14px 0 rgba(10,30,90,.35));animation:ondeggia 6s ease-in-out infinite}
+.radio-hero .sticker{position:relative;width:84%;height:auto;display:block;transform:rotate(4deg);filter:drop-shadow(0 12px 14px rgba(10,30,90,.35));animation:ondeggia 6s ease-in-out infinite}
 @keyframes ondeggia{50%{transform:rotate(-2deg) translateY(-8px)}}
 
 .banda{background:var(--blu);color:var(--giallo);overflow:hidden;white-space:nowrap;font-family:"Rubik",Arial,sans-serif;font-weight:800;font-size:1.05rem;letter-spacing:.12em;text-transform:uppercase;padding:.55rem 0;transform:rotate(-1deg);margin:-.4rem -2% 0;position:relative;z-index:2;box-shadow:0 4px 0 var(--giallo)}
@@ -216,7 +216,7 @@ a.card.card-radio h3{font-family:"Rubik",Arial,sans-serif;color:#F7D21E;letter-s
 a.card.card-radio h2{font-family:"Rubik",Arial,sans-serif;color:#fff}
 a.card.card-radio p{color:#DCE6FF}
 a.card.card-radio .vai{color:#1D46A3;background:#F7D21E;border:0;border-radius:999px;padding:.35rem .9rem;font-family:"Rubik",Arial,sans-serif}
-a.card.card-radio img{position:absolute;right:.8rem;top:.8rem;width:5.6rem;height:auto;transform:rotate(6deg);filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
+a.card.card-radio img{position:absolute;right:.8rem;top:.8rem;width:5.6rem;height:auto;transform:rotate(6deg);filter:drop-shadow(0 4px 5px rgba(0,0,0,.25))}
 a.card.card-radio h3,a.card.card-radio h2,a.card.card-radio p{max-width:calc(100% - 4.6rem)}
 a.card.card-radio:hover,a.card.card-radio:focus-visible{box-shadow:9px 9px 0 #F7D21E;outline:none}
 
