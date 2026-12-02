@@ -2,7 +2,7 @@
 
 // 1. SUPABASE (Database + Login per Regia/Admin e Programmatore)
 // Inserisci qui i dati del tuo progetto Supabase (Settings -> API)
-var SUPABASE_URL = "";
+var SUPABASE_URL = "https://zhovlfbxncuoqbwhnehr.supabase.co";
 var SUPABASE_ANON_KEY = "";
 
 // 2. YOUTUBE
