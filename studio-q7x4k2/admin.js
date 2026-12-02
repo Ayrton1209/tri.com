@@ -214,7 +214,7 @@ function renderArchivio() {
     var visClass = v.visibile ? "on" : "off";
     var visLabel = v.visibile ? "✓ Visibile sul sito" : "Nascosto";
     var thumbHtml = isFb
-      ? '<div class="riga-thumb" style="display:flex;align-items:center;justify-content:center;background:#1877F2;color:#fff;font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:.72rem">FB</div>'
+      ? '<div class="riga-thumb" style="display:flex;align-items:center;justify-content:center;background:#0E2E4F;color:#fff;font-family:Archivo,Arial,sans-serif;font-weight:700;font-size:.7rem;letter-spacing:.05em">FACEBOOK</div>'
       : '<img class="riga-thumb" loading="lazy" alt="" src="https://i.ytimg.com/vi/' + esc(v.youtube_id) + '/mqdefault.jpg">';
 
     return '<div class="riga" data-id="' + esc(v.youtube_id) + '">' +

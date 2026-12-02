@@ -157,16 +157,17 @@ function caricaArchivio() {
     archGrid.innerHTML = lista.map(function (v, i) {
       var d = v.data ? new Date(v.data).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" }) : "";
       var cat = (v.categoria ? " · " + v.categoria : "") + (v.tipo === "fb" ? " · Facebook" : "");
-      var thumbHtml = v.tipo === "yt" && v.thumb
-        ? '<img loading="lazy" alt="" src="' + esc(v.thumb) + '">'
-        : '<div style="display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;background:#1877F2;color:#fff;font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:.95rem;letter-spacing:.04em">FACEBOOK LIVE</div>';
-      return '<button class="vid" data-i="' + i + '">' + thumbHtml +
+      var posterHtml = v.tipo === "yt" && v.thumb
+        ? '<div class="vid-poster"><img loading="lazy" alt="" src="' + esc(v.thumb) + '"></div>'
+        : '<div class="vid-poster"><span class="vid-tag">Diretta Facebook</span></div>';
+      return '<button class="vid" data-i="' + i + '">' + posterHtml +
         '<span class="vt">' + esc(v.titolo) + '</span><span class="vd">' + esc(d + cat) + '</span></button>';
     }).join("");
     archGrid.onclick = function (e) {
       var b = e.target.closest(".vid");
       if (b) riproduci(lista[+b.dataset.i]);
     };
+    $("arch-ps").textContent = "Seleziona una trasmissione dall’archivio per avviare la riproduzione. Per i contenuti su Facebook, in caso di blocco del lettore integrato, puoi aprirli direttamente sulla piattaforma tramite il collegamento dedicato.";
     $("arch-ps").hidden = false;
     archPlayer.hidden = true;
   }).catch(playlistFallback);
