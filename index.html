@@ -24,7 +24,7 @@
   <p>Segui le trasmissioni in video, rivedi le puntate quando vuoi e ascolta la radio in streaming, ovunque ti trovi.</p>
   <div class="cta">
     <a class="btn primario" href="diretta/index.html">Guarda la diretta</a>
-    <a class="btn" href="radio/index.html">Ascolta la radio</a>
+    <a class="btn" data-radio href="radio/index.html">Ascolta la radio</a>
   </div>
 </div></div>
 
@@ -34,7 +34,7 @@
   <p class="intro">Dirette televisive, archivio delle puntate e radio in streaming: scegli da dove cominciare.</p>
   <div class="griglia">
     <a class="card" href="diretta/index.html"><h3>Video</h3><h2>Diretta e archivio</h2><p>Segui la diretta o rivedi le puntate passate.</p><span class="vai">Vai ai video →</span></a>
-    <a class="card" href="radio/index.html"><h3>Audio</h3><h2>Radio</h2><p>La programmazione radiofonica in tempo reale.</p><span class="vai">Ascolta ora →</span></a>
+    <a class="card" data-radio href="radio/index.html"><h3>Audio</h3><h2>Radio</h2><p>La programmazione radiofonica in tempo reale.</p><span class="vai">Ascolta ora →</span></a>
     <a class="card" href="contatti/index.html"><h3>Informazioni</h3><h2>Contatti</h2><p>Segnalazioni, collaborazioni e spazi pubblicitari.</p><span class="vai">Scrivici →</span></a>
   </div>
 </div></section>
@@ -46,5 +46,13 @@
 </div></footer>
 
 <script src="assets/js/common.js"></script>
+<script src="assets/js/config.js"></script>
+<script>
+// Su un sito in HTTPS lo stream http:// non parte dentro la pagina: il pulsante lo apre direttamente
+if (location.protocol === "https:" && STREAM.indexOf("http:") === 0) {
+  var dest = RADIO_PAGE || STREAM;
+  document.querySelectorAll("[data-radio]").forEach(function(a){ a.href = dest; a.target = "_blank"; a.rel = "noopener"; });
+}
+</script>
 </body>
 </html>

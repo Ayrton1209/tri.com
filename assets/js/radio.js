@@ -2,7 +2,9 @@
 var audio = document.getElementById("audio"), play = document.getElementById("play");
 var box = document.getElementById("radio-box"), stato = document.getElementById("stato-radio");
 var apri = document.getElementById("apri-radio");
-apri.href = STREAM;
+var DEST = (typeof RADIO_PAGE !== "undefined" && RADIO_PAGE) ? RADIO_PAGE : STREAM;
+apri.href = DEST;
+if (DEST !== STREAM) apri.textContent = "Apri il player radio";
 // Su una pagina HTTPS il browser blocca gli stream http://: in quel caso si apre in una nuova scheda
 var MISTO = location.protocol === "https:" && STREAM.indexOf("http:") === 0;
 if (MISTO) {
@@ -18,7 +20,7 @@ function fermaRadio(msg) {
   if (msg) apri.hidden = false;
 }
 play.onclick = function () {
-  if (MISTO) { window.open(STREAM, "_blank", "noopener"); return; }
+  if (MISTO) { window.open(DEST, "_blank", "noopener"); return; }
   if (play.classList.contains("attivo")) { fermaRadio(); return; }
   stato.textContent = "Connessione in corso…";
   audio.src = STREAM;
