@@ -31,13 +31,26 @@
   </div>
 
   <div class="pannello" id="pan-diretta" role="tabpanel" aria-labelledby="tab-diretta">
-    <div class="video"><iframe id="live" title="Diretta Teleradioimmagine" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-    <p class="nota">Se la diretta non è attiva in questo momento, trovi tutte le puntate precedenti nella sezione Archivio.</p>
+    <div class="video">
+      <iframe id="live" title="Diretta Teleradioimmagine" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen hidden></iframe>
+      <video id="live-hls" controls playsinline hidden></video>
+      <div id="live-off" class="offline" hidden>
+        <p class="eyebrow">Diretta non attiva</p>
+        <p id="live-msg"></p>
+        <button class="btn" id="vai-archivio" type="button">Vai all’archivio</button>
+      </div>
+    </div>
+    <p class="nota">Se la diretta non parte, trovi tutte le puntate precedenti nella sezione Archivio.</p>
   </div>
 
   <div class="pannello" id="pan-archivio" role="tabpanel" aria-labelledby="tab-archivio" hidden>
-    <div class="video"><iframe id="archivio-video" title="Archivio dirette" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-    <p class="nota">Scegli la puntata dalla lista all’interno del lettore.</p>
+    <div id="archivio-player" hidden>
+      <div class="video"><iframe id="archivio-video" title="Archivio dirette" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+      <p class="nota"><strong id="arch-titolo"></strong> <a id="arch-yt" href="https://www.youtube.com/" target="_blank" rel="noopener">Guarda su YouTube</a></p>
+    </div>
+    <div id="archivio-lista" class="lista-video"></div>
+    <p class="nota" id="arch-ps" hidden>Scegli una puntata. Se un video non si apre qui, usa “Guarda su YouTube”.</p>
+    <p class="nota"><a id="yt-canale" href="https://www.youtube.com/" target="_blank" rel="noopener">Tutte le puntate sul canale YouTube →</a></p>
   </div>
 </div></section>
 </main>

@@ -28,3 +28,10 @@ assets/js/radio.js    Script pagina Radio
 Settings → Pages → Deploy from a branch → `main` / root.
 
 I link sono tutti relativi, quindi il sito funziona sia su `utente.github.io/repo/` sia con dominio proprio.
+
+## Diretta, archivio e pannello regia
+
+- `data/stato.json` – stato della diretta (automatico / link / HLS / offline). Lo scrive il pannello.
+- `data/archivio.json` – elenco puntate. Lo riempie la GitHub Action `.github/workflows/archivio.yml` (ogni 30 min, dal feed del canale) e si può modificare dal pannello. Se è vuoto il sito usa la playlist YouTube come ripiego.
+- `studio-q7x4k2/` – pannello regia, non linkato e `noindex`. Rinomina la cartella se vuoi un indirizzo diverso (cambia anche il nome in `admin.js`, funzione `guess`). La vera protezione è il token GitHub (fine-grained, solo questo repository, *Contents: Read and write*), cifrato nel browser con una password.
+- Dopo il primo caricamento: scheda Actions → "Aggiorna archivio YouTube" → Run workflow, per popolare subito l'archivio.

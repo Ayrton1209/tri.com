@@ -109,3 +109,19 @@ a.card .vai{display:inline-block;margin-top:.6rem;font-family:"Archivo",Arial,sa
 
 [hidden]{display:none!important}
 #apri-radio{margin-top:.25rem}
+
+/* Diretta: stato offline, player HLS, archivio a griglia */
+.pallino.spento{background:#8798A9;animation:none}
+.video video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+.offline{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.8rem;padding:clamp(1.25rem,5vw,3rem);background:linear-gradient(160deg,var(--mare),var(--onda));color:var(--bianco)}
+.offline p:not(.eyebrow){max-width:44ch;font-size:1.25rem;color:var(--grigio)}
+.offline .eyebrow{margin:0}
+.offline .btn{cursor:pointer;background:none;font-size:.95rem}
+#archivio-player{margin-bottom:1.5rem}
+#archivio-player .nota a{margin-left:.5rem;color:var(--onda)}
+.lista-video{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:1rem}
+.vid{appearance:none;text-align:left;font:inherit;background:var(--bianco);border:1px solid var(--linea);border-radius:4px;padding:0 0 .8rem;cursor:pointer;display:flex;flex-direction:column;gap:.35rem;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.vid:hover,.vid:focus-visible{transform:translateY(-3px);box-shadow:0 14px 28px -18px rgba(11,37,64,.6);outline:2px solid var(--onda)}
+.vid img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
+.vid .vt{font-family:"Archivo",Arial,sans-serif;font-weight:700;font-size:.95rem;line-height:1.3;padding:.2rem .8rem 0;color:var(--mare)}
+.vid .vd{font-size:.85rem;padding:0 .8rem;color:#52667A}
