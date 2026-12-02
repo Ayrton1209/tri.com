@@ -2,7 +2,7 @@
 --cromo:linear-gradient(135deg,#F7F8F9 0%,#BFC5CB 26%,#FBFCFC 48%,#8F979F 74%,#E6E9EC 100%);
 --cromo-linea:linear-gradient(90deg,transparent,#8F979F 12%,#F4F5F6 38%,#9AA2AA 62%,#E6E9EC 88%,transparent)}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:5rem}
 body{font-family:"Newsreader",Georgia,serif;font-size:1.125rem;line-height:1.65;color:var(--testo);background:var(--cielo)}
 h1,h2,h3,.logo,nav,button,.eyebrow{font-family:"Archivo",Arial,sans-serif}
 .wrap{max-width:68rem;margin:0 auto}
@@ -39,8 +39,8 @@ section.scura{background:var(--mare);color:var(--bianco)}
 h2{font-weight:800;font-size:clamp(1.6rem,4vw,2.2rem);letter-spacing:-.01em;line-height:1.15;margin-bottom:.6rem}
 .intro{max-width:60ch;margin-bottom:1.75rem;color:#434C56}
 .scura .intro{color:var(--grigio)}
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
-.reveal.visibile{opacity:1;transform:none}
+.js .reveal,.js .rv{opacity:0;transform:translateY(30px);filter:blur(5px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1),filter .9s}
+.js .reveal.visibile,.js .rv.visibile{opacity:1;transform:none;filter:none}
 
 /* TV: tab */
 .tabs{display:flex;gap:.25rem;border-bottom:2px solid var(--linea);margin-bottom:1.25rem}
@@ -228,4 +228,74 @@ a.card.card-radio:hover,a.card.card-radio:focus-visible{box-shadow:9px 9px 0 #F7
 }
 @media (prefers-reduced-motion:reduce){
   .radio-hero .sticker,.banda span{animation:none}
+}
+
+
+/* ================= ANIMAZIONI E RIFINITURE ================= */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:.28s ease both vt-out}
+::view-transition-new(root){animation:.45s cubic-bezier(.2,.7,.2,1) both vt-in}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0;transform:translateY(10px)}}
+
+/* ingresso a cascata della testata (partenza soltanto: poi vale lo stile normale) */
+@keyframes entra{from{opacity:0;transform:translateY(24px);filter:blur(6px)}}
+@keyframes entra-logo{from{opacity:0;transform:scale(.88) translateY(24px);filter:blur(6px)}}
+.hero .wrap>div>*,.pagehead .wrap>*,.radio-hero .wrap>div>*{animation:entra .95s cubic-bezier(.2,.7,.2,1) backwards}
+.hero .wrap>div>*:nth-child(1),.radio-hero .wrap>div>*:nth-child(1){animation-delay:.05s}
+.hero .wrap>div>*:nth-child(2),.radio-hero .wrap>div>*:nth-child(2){animation-delay:.16s}
+.hero .wrap>div>*:nth-child(3),.radio-hero .wrap>div>*:nth-child(3){animation-delay:.27s}
+.hero .wrap>div>*:nth-child(4){animation-delay:.38s}
+.pagehead .wrap>*:nth-child(2){animation-delay:.1s}.pagehead .wrap>*:nth-child(3){animation-delay:.2s}
+.hero-logo{transform:translateY(var(--py,0px));animation:entra-logo 1.2s .2s cubic-bezier(.2,.7,.2,1) backwards}
+.sticker-wrap{transform:translateY(var(--py,0px));animation:entra-logo 1.2s .2s cubic-bezier(.2,.7,.2,1) backwards}
+.vid{animation:entra .7s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0)*70ms)}
+
+/* intestazione: si compatta scorrendo + barra di avanzamento */
+header{transition:padding .3s ease,box-shadow .3s ease}
+header .logo img{transition:width .3s ease,height .3s ease,transform .25s}
+header.scrolled{padding-top:.3rem;padding-bottom:.3rem;box-shadow:0 12px 30px -14px rgba(0,0,0,.55)}
+header.scrolled .logo img{width:38px;height:38px}
+.progresso{position:absolute;left:0;bottom:0;height:3px;width:100%;transform:scaleX(0);transform-origin:0 50%;background:var(--cromo);z-index:2;will-change:transform}
+.tema-radio header.scrolled{padding-top:.4rem;padding-bottom:.45rem}
+.tema-radio header.scrolled .logo img{width:auto;height:50px}
+.tema-radio .progresso{background:var(--giallo);height:5px}
+nav a{position:relative}
+.btn{transition:background .25s,color .25s,transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
+.btn:hover{box-shadow:0 12px 24px -12px rgba(0,0,0,.6)}
+a.card .vai{transition:transform .25s}
+a.card:hover .vai,a.card:focus-visible .vai{transform:translateX(5px)}
+a.card.card-radio img{transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+a.card.card-radio:hover img{transform:rotate(-4deg) scale(1.12)}
+
+/* ---- PLAY RADIO, versione professionale ---- */
+.tema-radio .radio{gap:2.4rem;padding:2.2rem 2.4rem 2.2rem 2.6rem}
+.tema-radio .play{position:relative;isolation:isolate;width:6.75rem;height:6.75rem;border:0;border-radius:50%;color:var(--giallo);cursor:pointer;
+  background:radial-gradient(circle at 32% 22%,#6A97F5 0%,#2556B5 46%,#16378A 100%);
+  box-shadow:0 18px 30px -12px rgba(22,55,138,.85),inset 0 2px 1px rgba(255,255,255,.5),inset 0 -9px 16px rgba(6,22,78,.5);
+  transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s}
+.tema-radio .play::before,.tema-radio .play::after{content:"";position:absolute;inset:-9px;border-radius:50%;pointer-events:none}
+.tema-radio .play::before{border:3px solid var(--giallo);transition:inset .3s cubic-bezier(.2,.7,.2,1)}
+.tema-radio .play::after{border:2px solid var(--giallo);opacity:0}
+.tema-radio .play:hover{transform:scale(1.05);box-shadow:0 22px 34px -12px rgba(22,55,138,.9),inset 0 2px 1px rgba(255,255,255,.55),inset 0 -9px 16px rgba(6,22,78,.5)}
+.tema-radio .play:hover::before{inset:-14px}
+.tema-radio .play:active{transform:scale(.96)}
+.tema-radio .play:focus-visible{outline:3px solid var(--blu);outline-offset:14px;box-shadow:0 18px 30px -12px rgba(22,55,138,.85),inset 0 2px 1px rgba(255,255,255,.5),inset 0 -9px 16px rgba(6,22,78,.5)}
+.tema-radio .play svg{width:2.5rem;height:2.5rem;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.tema-radio .play .ico-play{margin-left:.3rem}
+.tema-radio .radio.in-onda .play::after{animation:onda 2.2s cubic-bezier(.2,.6,.3,1) infinite}
+.tema-radio .radio.in-onda .play::before{border-color:#fff;box-shadow:0 0 0 3px var(--giallo)}
+@keyframes onda{0%{inset:-9px;opacity:.75}100%{inset:-36px;opacity:0}}
+.tema-radio .stato-radio{font-size:.95rem}
+.tema-radio .radio.in-onda .stato-radio{color:#1F4FB8}
+
+@media (max-width:40rem){
+  .tema-radio .radio{gap:1.8rem;padding:1.8rem 1.6rem 1.8rem 2rem;justify-items:start}
+}
+@media (prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
+  .hero .wrap>div>*,.pagehead .wrap>*,.radio-hero .wrap>div>*,.hero-logo,.sticker-wrap,.vid{animation:none}
+  .js .reveal,.js .rv{opacity:1;transform:none;filter:none;transition:none}
+  .tema-radio .radio.in-onda .play::after{animation:none}
+  .progresso{transition:none}
 }

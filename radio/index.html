@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Radio Immagine FM 93.700 – Teleradioimmagine</title>
 <meta name="description" content="Ascolta la radio in streaming di Teleradioimmagine.">
+<script>document.documentElement.classList.add("js")</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap">
@@ -31,7 +32,7 @@
 
 <section class="gialla"><div class="wrap reveal">
   <div class="radio" id="radio-box">
-    <button class="play" id="play" aria-label="Avvia la radio">
+    <button class="play" id="play" aria-label="Avvia la radio" aria-pressed="false">
       <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
       <svg class="ico-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
     </button>
@@ -42,7 +43,6 @@
       <label class="vol">Volume
         <input type="range" id="vol" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">
       </label>
-      <a class="btn" id="apri-radio" href="#" target="_blank" rel="noopener" hidden>Apri la radio in una nuova scheda</a>
     </div>
   </div>
   <audio id="audio" preload="none"></audio>

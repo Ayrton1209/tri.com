@@ -159,7 +159,7 @@ function caricaArchivio() {
         : '<div class="vid-poster"><span class="vid-tag">Diretta Facebook</span>' +
           (v.tipo === "fb" ? '<iframe class="vid-prev" loading="lazy" tabindex="-1" aria-hidden="true" title="" scrolling="no" src="' + esc(v.embed.replace("autoplay=true", "autoplay=false")) + '"></iframe>' : '') +
           '</div>';
-      return '<button class="vid" data-i="' + i + '">' + posterHtml +
+      return '<button class="vid" data-i="' + i + '" style="--i:' + Math.min(i, 12) + '">' + posterHtml +
         '<span class="vt">' + esc(v.titolo) + '</span><span class="vd">' + esc(d + cat) + '</span></button>';
     }).join("");
     archGrid.onclick = function (e) {
