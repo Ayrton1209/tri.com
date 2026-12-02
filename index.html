@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teleradioimmagine – Paola</title>
+<meta name="description" content="Dirette e programmi di Teleradioimmagine, da Paola.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<style>
+:root{--mare:#0B2540;--onda:#17476F;--cielo:#E6EDF3;--segnale:#E4322B;--testo:#12202E;--bianco:#fff}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Newsreader",Georgia,serif;font-size:1.125rem;line-height:1.6;color:var(--testo);background:var(--cielo)}
+h1,h2,.logo{font-family:"Archivo",Arial,sans-serif}
+header{background:var(--mare);color:var(--bianco);padding:1rem 1.25rem}
+.wrap{max-width:68rem;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.logo{font-weight:800;font-size:1.35rem;letter-spacing:-.01em}
+.logo span{font-weight:500;color:#9FC1DD}
+nav{display:flex;gap:1.25rem;font-family:"Archivo",Arial,sans-serif;font-weight:500;font-size:.95rem}
+nav a{color:var(--bianco);text-decoration:none;padding:.25rem 0;border-bottom:2px solid transparent}
+nav a:hover,nav a:focus-visible{border-color:var(--segnale);outline:none}
+.hero{background:var(--mare);color:var(--bianco);padding:1.5rem 1.25rem 2.5rem}
+.stato{display:inline-flex;align-items:center;gap:.5rem;font-family:"Archivo",Arial,sans-serif;font-weight:800;font-size:.9rem;margin-bottom:.75rem}
+.stato i{width:.7rem;height:.7rem;border-radius:50%;background:var(--segnale);animation:pulsa 1.6s ease-in-out infinite}
+@keyframes pulsa{50%{opacity:.25}}
+.hero h1{font-weight:800;font-size:clamp(2rem,6vw,3.5rem);line-height:1.05;letter-spacing:-.02em;margin-bottom:1.25rem;max-width:20ch}
+.video{position:relative;aspect-ratio:16/9;background:#000;border-radius:4px;overflow:hidden}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.nota{margin-top:.75rem;font-size:1rem;color:#B9CFE0;max-width:60ch}
+section{padding:2.5rem 1.25rem}
+h2{font-weight:800;font-size:clamp(1.5rem,4vw,2rem);letter-spacing:-.01em;margin-bottom:.5rem}
+.intro{max-width:60ch;margin-bottom:1.25rem}
+footer{background:var(--mare);color:#B9CFE0;padding:2rem 1.25rem;font-size:1rem}
+footer a{color:var(--bianco)}
+@media (prefers-reduced-motion:reduce){.stato i{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="logo">Teleradioimmagine <span>Paola</span></div>
+  <nav><a href="#diretta">Diretta</a><a href="#archivio">Archivio</a><a href="#contatti">Contatti</a></nav>
+</div></header>
+
+<div class="hero" id="diretta"><div class="wrap">
+  <div class="stato"><i></i> IN DIRETTA</div>
+  <h1>Guarda la diretta di Teleradioimmagine</h1>
+  <div class="video"><iframe id="live" title="Diretta Teleradioimmagine" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+  <p class="nota">Se la diretta non è attiva, trovi le puntate passate qui sotto, nell’archivio.</p>
+</div></div>
+
+<section id="archivio"><div class="wrap">
+  <h2>Archivio delle dirette</h2>
+  <p class="intro">Rivedi le dirette passate quando vuoi. Scegli una puntata dalla lista a lato del video.</p>
+  <div class="video"><iframe id="archivio-video" title="Archivio dirette" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+</div></section>
+
+<footer id="contatti"><div class="wrap">
+  <p><strong style="color:#fff">Teleradioimmagine</strong> – Paola (CS)</p>
+  <p>Telefono: <a href="tel:+390000000000">da inserire</a> · Email: <a href="mailto:info@example.it">da inserire</a></p>
+</div></footer>
+
+<script>
+// Inserisci qui l'ID del canale YouTube (inizia con UC...)
+var CHANNEL_ID = "INSERISCI_ID_CANALE";
+if (CHANNEL_ID.indexOf("UC") === 0) {
+  document.getElementById("live").src = "https://www.youtube.com/embed/live_stream?channel=" + CHANNEL_ID;
+  document.getElementById("archivio-video").src = "https://www.youtube.com/embed/videoseries?list=UU" + CHANNEL_ID.slice(2);
+}
+</script>
+</body>
+</html>
