@@ -4,69 +4,255 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teleradioimmagine – Paola</title>
-<meta name="description" content="Dirette e programmi di Teleradioimmagine, da Paola.">
+<meta name="description" content="Dirette TV, archivio e radio in streaming di Teleradioimmagine, da Paola.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
 <style>
-:root{--mare:#0B2540;--onda:#17476F;--cielo:#E6EDF3;--segnale:#E4322B;--testo:#12202E;--bianco:#fff}
+:root{--mare:#0B2540;--onda:#17476F;--cielo:#E6EDF3;--segnale:#E4322B;--testo:#12202E;--bianco:#fff;--chiaro:#9FC1DD;--grigio:#B9CFE0;--linea:#CBD8E3}
 *{box-sizing:border-box;margin:0}
-body{font-family:"Newsreader",Georgia,serif;font-size:1.125rem;line-height:1.6;color:var(--testo);background:var(--cielo)}
-h1,h2,.logo{font-family:"Archivo",Arial,sans-serif}
-header{background:var(--mare);color:var(--bianco);padding:1rem 1.25rem}
+html{scroll-behavior:smooth;scroll-padding-top:4.5rem}
+body{font-family:"Newsreader",Georgia,serif;font-size:1.125rem;line-height:1.65;color:var(--testo);background:var(--cielo)}
+h1,h2,h3,.logo,nav,button,.eyebrow{font-family:"Archivo",Arial,sans-serif}
 .wrap{max-width:68rem;margin:0 auto}
-.top{display:flex;justify-content:space-between;align-items:center;gap:1rem}
-.logo{font-weight:800;font-size:1.35rem;letter-spacing:-.01em}
-.logo span{font-weight:500;color:#9FC1DD}
-nav{display:flex;gap:1.25rem;font-family:"Archivo",Arial,sans-serif;font-weight:500;font-size:.95rem}
-nav a{color:var(--bianco);text-decoration:none;padding:.25rem 0;border-bottom:2px solid transparent}
-nav a:hover,nav a:focus-visible{border-color:var(--segnale);outline:none}
-.hero{background:var(--mare);color:var(--bianco);padding:1.5rem 1.25rem 2.5rem}
-.stato{display:inline-flex;align-items:center;gap:.5rem;font-family:"Archivo",Arial,sans-serif;font-weight:800;font-size:.9rem;margin-bottom:.75rem}
-.stato i{width:.7rem;height:.7rem;border-radius:50%;background:var(--segnale);animation:pulsa 1.6s ease-in-out infinite}
+
+/* Header */
+header{position:sticky;top:0;z-index:20;background:rgba(11,37,64,.96);backdrop-filter:blur(8px);color:var(--bianco);padding:.9rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.08)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.3rem;letter-spacing:-.01em;color:var(--bianco);text-decoration:none}
+.logo span{font-weight:500;color:var(--chiaro)}
+nav{display:flex;gap:1.5rem;font-weight:500;font-size:.95rem}
+nav a{color:var(--bianco);text-decoration:none;padding:.25rem 0;border-bottom:2px solid transparent;transition:border-color .2s}
+nav a:hover,nav a:focus-visible,nav a.attivo{border-color:var(--segnale);outline:none}
+
+/* Hero */
+.hero{background:linear-gradient(160deg,var(--mare) 0%,#0E2E4F 60%,var(--onda) 140%);color:var(--bianco);padding:3.5rem 1.25rem 4rem}
+.eyebrow{font-weight:700;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--chiaro);margin-bottom:.75rem}
+.hero h1{font-weight:800;font-size:clamp(2.1rem,6vw,3.6rem);line-height:1.05;letter-spacing:-.02em;max-width:18ch;margin-bottom:1rem}
+.hero p{max-width:56ch;color:var(--grigio);font-size:1.2rem}
+.cta{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
+.btn{display:inline-block;font-family:"Archivo",Arial,sans-serif;font-weight:700;font-size:.95rem;padding:.8rem 1.4rem;border-radius:3px;text-decoration:none;border:2px solid var(--bianco);color:var(--bianco);transition:background .2s,color .2s,transform .2s}
+.btn.primario{background:var(--segnale);border-color:var(--segnale)}
+.btn:hover,.btn:focus-visible{transform:translateY(-2px);outline:none}
+.btn:not(.primario):hover{background:var(--bianco);color:var(--mare)}
+
+/* Sezioni */
+section{padding:4rem 1.25rem}
+section.scura{background:var(--mare);color:var(--bianco)}
+h2{font-weight:800;font-size:clamp(1.6rem,4vw,2.2rem);letter-spacing:-.01em;line-height:1.15;margin-bottom:.6rem}
+.intro{max-width:60ch;margin-bottom:1.75rem;color:#3A4D5F}
+.scura .intro{color:var(--grigio)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visibile{opacity:1;transform:none}
+
+/* TV: tab */
+.tabs{display:flex;gap:.25rem;border-bottom:2px solid var(--linea);margin-bottom:1.25rem}
+.tabs button{appearance:none;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:.8rem 1.25rem;font-weight:700;font-size:1rem;color:#52667A;cursor:pointer;display:flex;align-items:center;gap:.55rem;transition:color .2s,border-color .2s}
+.tabs button:hover{color:var(--mare)}
+.tabs button[aria-selected="true"]{color:var(--mare);border-color:var(--segnale)}
+.tabs button:focus-visible{outline:2px solid var(--onda);outline-offset:2px}
+.pallino{width:.65rem;height:.65rem;border-radius:50%;background:var(--segnale);animation:pulsa 1.6s ease-in-out infinite}
 @keyframes pulsa{50%{opacity:.25}}
-.hero h1{font-weight:800;font-size:clamp(2rem,6vw,3.5rem);line-height:1.05;letter-spacing:-.02em;margin-bottom:1.25rem;max-width:20ch}
-.video{position:relative;aspect-ratio:16/9;background:#000;border-radius:4px;overflow:hidden}
+.video{position:relative;aspect-ratio:16/9;background:#000;border-radius:4px;overflow:hidden;box-shadow:0 18px 40px -18px rgba(11,37,64,.55)}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.nota{margin-top:.75rem;font-size:1rem;color:#B9CFE0;max-width:60ch}
-section{padding:2.5rem 1.25rem}
-h2{font-weight:800;font-size:clamp(1.5rem,4vw,2rem);letter-spacing:-.01em;margin-bottom:.5rem}
-.intro{max-width:60ch;margin-bottom:1.25rem}
-footer{background:var(--mare);color:#B9CFE0;padding:2rem 1.25rem;font-size:1rem}
-footer a{color:var(--bianco)}
-@media (prefers-reduced-motion:reduce){.stato i{animation:none}}
+.pannello[hidden]{display:none}
+.nota{margin-top:.9rem;font-size:1rem;color:#52667A;max-width:62ch}
+
+/* Radio */
+.radio{display:grid;grid-template-columns:auto 1fr;gap:1.75rem;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:1.75rem;max-width:44rem}
+.play{width:5rem;height:5rem;border-radius:50%;border:0;background:var(--segnale);color:#fff;cursor:pointer;display:grid;place-items:center;transition:transform .2s,background .2s;flex:none}
+.play:hover{transform:scale(1.06)}
+.play:focus-visible{outline:3px solid var(--chiaro);outline-offset:3px}
+.play svg{width:2rem;height:2rem;fill:currentColor}
+.play .ico-pausa{display:none}
+.play.attivo .ico-play{display:none}
+.play.attivo .ico-pausa{display:block}
+.radio h3{font-weight:800;font-size:1.35rem;line-height:1.2}
+.stato-radio{font-family:"Archivo",Arial,sans-serif;font-size:.85rem;font-weight:500;color:var(--chiaro);margin:.2rem 0 .9rem;min-height:1.3em}
+.eq{display:flex;align-items:flex-end;gap:4px;height:1.8rem;margin-bottom:1rem}
+.eq i{display:block;width:5px;height:20%;background:var(--chiaro);border-radius:2px}
+.radio.in-onda .eq i{animation:eq 1s ease-in-out infinite}
+.radio.in-onda .eq i:nth-child(2){animation-delay:-.7s}
+.radio.in-onda .eq i:nth-child(3){animation-delay:-.4s}
+.radio.in-onda .eq i:nth-child(4){animation-delay:-.9s}
+.radio.in-onda .eq i:nth-child(5){animation-delay:-.2s}
+.radio.in-onda .eq i:nth-child(6){animation-delay:-.55s}
+.radio.in-onda .eq i:nth-child(7){animation-delay:-.1s}
+@keyframes eq{0%,100%{height:20%}50%{height:100%}}
+.vol{display:flex;align-items:center;gap:.75rem;font-family:"Archivo",Arial,sans-serif;font-size:.85rem;color:var(--grigio)}
+.vol input{flex:1;max-width:14rem;accent-color:var(--segnale)}
+
+/* Contatti */
+.griglia{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1.25rem;margin-top:1.5rem}
+.card{background:var(--bianco);border:1px solid var(--linea);border-top:4px solid var(--onda);border-radius:4px;padding:1.4rem 1.4rem 1.5rem}
+.card h3{font-weight:700;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--onda);margin-bottom:.5rem}
+.card p{font-size:1.1rem}
+.card a{color:var(--mare);font-weight:500;text-underline-offset:3px}
+.card a:hover{color:var(--segnale)}
+
+footer{background:var(--mare);color:var(--grigio);padding:1.75rem 1.25rem;font-size:.95rem}
+footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+
+@media (max-width:40rem){
+  nav{gap:1rem;font-size:.85rem}
+  .radio{grid-template-columns:1fr;justify-items:start;padding:1.4rem}
+  section{padding:3rem 1.25rem}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .pallino,.radio.in-onda .eq i{animation:none}
+  .radio.in-onda .eq i{height:60%}
+  .reveal{opacity:1;transform:none;transition:none}
+}
 </style>
 </head>
 <body>
+
 <header><div class="wrap top">
-  <div class="logo">Teleradioimmagine <span>Paola</span></div>
-  <nav><a href="#diretta">Diretta</a><a href="#archivio">Archivio</a><a href="#contatti">Contatti</a></nav>
+  <a class="logo" href="#top">Teleradioimmagine <span>Paola</span></a>
+  <nav aria-label="Principale">
+    <a href="#tv">Diretta e archivio</a>
+    <a href="#radio">Radio</a>
+    <a href="#contatti">Contatti</a>
+  </nav>
 </div></header>
 
-<div class="hero" id="diretta"><div class="wrap">
-  <div class="stato"><i></i> IN DIRETTA</div>
-  <h1>Guarda la diretta di Teleradioimmagine</h1>
-  <div class="video"><iframe id="live" title="Diretta Teleradioimmagine" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-  <p class="nota">Se la diretta non è attiva, trovi le puntate passate qui sotto, nell’archivio.</p>
+<div class="hero" id="top"><div class="wrap">
+  <p class="eyebrow">Televisione e radio · Paola (CS)</p>
+  <h1>L’informazione del territorio, in diretta.</h1>
+  <p>Segui le trasmissioni in video, rivedi le puntate quando vuoi e ascolta la radio in streaming, ovunque ti trovi.</p>
+  <div class="cta">
+    <a class="btn primario" href="#tv">Guarda la diretta</a>
+    <a class="btn" href="#radio">Ascolta la radio</a>
+  </div>
 </div></div>
 
-<section id="archivio"><div class="wrap">
-  <h2>Archivio delle dirette</h2>
-  <p class="intro">Rivedi le dirette passate quando vuoi. Scegli una puntata dalla lista a lato del video.</p>
-  <div class="video"><iframe id="archivio-video" title="Archivio dirette" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+<section id="tv"><div class="wrap reveal">
+  <p class="eyebrow" style="color:var(--onda)">Video</p>
+  <h2>Diretta e archivio</h2>
+  <p class="intro">Seguici in diretta oppure scegli una puntata passata dall’archivio: tutte le trasmissioni restano disponibili da rivedere.</p>
+
+  <div class="tabs" role="tablist" aria-label="Diretta o archivio">
+    <button role="tab" id="tab-diretta" aria-selected="true" aria-controls="pan-diretta"><span class="pallino"></span>Diretta</button>
+    <button role="tab" id="tab-archivio" aria-selected="false" aria-controls="pan-archivio" tabindex="-1">Archivio</button>
+  </div>
+
+  <div class="pannello" id="pan-diretta" role="tabpanel" aria-labelledby="tab-diretta">
+    <div class="video"><iframe id="live" title="Diretta Teleradioimmagine" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+    <p class="nota">Se la diretta non è attiva in questo momento, trovi tutte le puntate precedenti nella sezione Archivio.</p>
+  </div>
+
+  <div class="pannello" id="pan-archivio" role="tabpanel" aria-labelledby="tab-archivio" hidden>
+    <div class="video"><iframe id="archivio-video" title="Archivio dirette" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+    <p class="nota">Scegli la puntata dalla lista all’interno del lettore.</p>
+  </div>
 </div></section>
 
-<footer id="contatti"><div class="wrap">
-  <p><strong style="color:#fff">Teleradioimmagine</strong> – Paola (CS)</p>
-  <p>Telefono: <a href="tel:+390000000000">da inserire</a> · Email: <a href="mailto:info@example.it">da inserire</a></p>
+<section id="radio" class="scura"><div class="wrap reveal">
+  <p class="eyebrow">Audio</p>
+  <h2>Radio in streaming</h2>
+  <p class="intro">Ascolta la nostra programmazione radiofonica in tempo reale, anche mentre lavori o sei in viaggio.</p>
+
+  <div class="radio" id="radio-box">
+    <button class="play" id="play" aria-label="Avvia la radio">
+      <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      <svg class="ico-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+    </button>
+    <div>
+      <h3>Teleradioimmagine · Studio</h3>
+      <p class="stato-radio" id="stato-radio" role="status" aria-live="polite">Pronta all’ascolto</p>
+      <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <label class="vol">Volume
+        <input type="range" id="vol" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">
+      </label>
+    </div>
+  </div>
+  <audio id="audio" preload="none"></audio>
+</div></section>
+
+<section id="contatti"><div class="wrap reveal">
+  <p class="eyebrow" style="color:var(--onda)">Informazioni</p>
+  <h2>Contatti e informazioni</h2>
+  <p class="intro">Per segnalazioni, collaborazioni o spazi pubblicitari, scrivici o chiamaci: ti risponderemo il prima possibile.</p>
+
+  <div class="griglia">
+    <div class="card"><h3>Telefono</h3><p><a href="tel:+390000000000">da inserire</a></p></div>
+    <div class="card"><h3>Email</h3><p><a href="mailto:info@example.it">da inserire</a></p></div>
+    <div class="card"><h3>Sede</h3><p>Paola (CS)<br>Calabria</p></div>
+    <div class="card"><h3>Chi siamo</h3><p>Teleradioimmagine racconta il territorio con dirette televisive, archivio delle puntate e radio in streaming.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span><strong style="color:#fff">Teleradioimmagine</strong> – Paola (CS)</span>
+  <span>© <span id="anno"></span> Tutti i diritti riservati</span>
 </div></footer>
 
 <script>
-// Inserisci qui l'ID del canale YouTube (inizia con UC...)
+// ===== Video: inserisci l'ID del canale YouTube (inizia con UC...)
 var CHANNEL_ID = "INSERISCI_ID_CANALE";
+var liveFrame = document.getElementById("live");
+var archFrame = document.getElementById("archivio-video");
+var archURL = "";
 if (CHANNEL_ID.indexOf("UC") === 0) {
-  document.getElementById("live").src = "https://www.youtube.com/embed/live_stream?channel=" + CHANNEL_ID;
-  document.getElementById("archivio-video").src = "https://www.youtube.com/embed/videoseries?list=UU" + CHANNEL_ID.slice(2);
+  liveFrame.src = "https://www.youtube.com/embed/live_stream?channel=" + CHANNEL_ID;
+  archURL = "https://www.youtube.com/embed/videoseries?list=UU" + CHANNEL_ID.slice(2);
 }
+
+// ===== Tab diretta / archivio
+var tabD = document.getElementById("tab-diretta"), tabA = document.getElementById("tab-archivio");
+var panD = document.getElementById("pan-diretta"), panA = document.getElementById("pan-archivio");
+function mostra(archivio) {
+  tabD.setAttribute("aria-selected", !archivio); tabA.setAttribute("aria-selected", archivio);
+  tabD.tabIndex = archivio ? -1 : 0; tabA.tabIndex = archivio ? 0 : -1;
+  panD.hidden = archivio; panA.hidden = !archivio;
+  if (archivio && archURL && !archFrame.src) archFrame.src = archURL; // carica solo quando serve
+  if (archivio && liveFrame.src) liveFrame.src = liveFrame.src;       // ferma la diretta
+}
+tabD.onclick = function(){ mostra(false); };
+tabA.onclick = function(){ mostra(true); };
+[tabD, tabA].forEach(function(t){
+  t.addEventListener("keydown", function(e){
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { var a = t === tabD; mostra(a); (a ? tabA : tabD).focus(); }
+  });
+});
+
+// ===== Radio
+var STREAM = "http://95.231.252.179:3090/studio.mp3";
+var audio = document.getElementById("audio"), play = document.getElementById("play");
+var box = document.getElementById("radio-box"), stato = document.getElementById("stato-radio");
+function fermaRadio(msg) {
+  audio.pause(); audio.removeAttribute("src"); audio.load(); // niente buffer vecchio al riavvio
+  play.classList.remove("attivo"); box.classList.remove("in-onda");
+  play.setAttribute("aria-label", "Avvia la radio");
+  stato.textContent = msg || "Pronta all’ascolto";
+}
+play.onclick = function () {
+  if (play.classList.contains("attivo")) { fermaRadio(); return; }
+  stato.textContent = "Connessione in corso…";
+  audio.src = STREAM;
+  audio.play().then(function () {
+    play.classList.add("attivo"); play.setAttribute("aria-label", "Metti in pausa la radio");
+  }).catch(function () { fermaRadio("Impossibile avviare lo streaming. Riprova tra poco."); });
+};
+audio.addEventListener("playing", function(){ box.classList.add("in-onda"); stato.textContent = "● In onda adesso"; });
+audio.addEventListener("waiting", function(){ stato.textContent = "Caricamento…"; });
+audio.addEventListener("error", function(){ if (audio.getAttribute("src")) fermaRadio("Streaming non raggiungibile al momento."); });
+document.getElementById("vol").oninput = function(){ audio.volume = this.value; };
+audio.volume = .8;
+
+// ===== Effetti: comparsa sezioni, voce attiva nel menu, anno
+var reveals = document.querySelectorAll(".reveal");
+if ("IntersectionObserver" in window) {
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add("visibile"); io.unobserve(e.target); } }); }, {threshold:.12});
+  reveals.forEach(function(r){ io.observe(r); });
+  var links = document.querySelectorAll("nav a");
+  var nav = new IntersectionObserver(function(es){ es.forEach(function(e){
+    if (e.isIntersecting) links.forEach(function(l){ l.classList.toggle("attivo", l.getAttribute("href") === "#" + e.target.id); });
+  }); }, {rootMargin:"-40% 0px -55% 0px"});
+  document.querySelectorAll("section").forEach(function(s){ nav.observe(s); });
+} else { reveals.forEach(function(r){ r.classList.add("visibile"); }); }
+document.getElementById("anno").textContent = new Date().getFullYear();
 </script>
 </body>
 </html>
