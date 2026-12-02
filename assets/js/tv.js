@@ -20,7 +20,7 @@ function aggiornLinkCanale() {
 aggiornLinkCanale();
 
 function sbFetch(path) {
-  var base = SUPABASE_URL.replace(/\/$/, "");
+  var base = SUPABASE_URL.replace(/\//$/, "");
   return fetch(base + "/rest/v1/" + path, {
     headers: {
       "apikey": SUPABASE_ANON_KEY,
@@ -62,7 +62,6 @@ function risolviElementoArchivio(row) {
   };
 }
 
-/* ---------- CONFIGURAZIONE DINAMICA (opzionale da Supabase) ---------- */
 function caricaConfigDinamica() {
   if (!HAS_SB) return Promise.resolve();
   return sbFetch("site_config?id=eq.1&select=channel_id,stream_url,radio_page").then(function (rows) {
@@ -75,7 +74,6 @@ function caricaConfigDinamica() {
   }).catch(function () {});
 }
 
-/* ---------- DIRETTA ---------- */
 var liveKey = "", liveUrl = "";
 function mostraLive(acceso) {
   liveFrame.hidden = !acceso; liveOff.hidden = acceso;
@@ -95,7 +93,7 @@ function applicaStato(st) {
     liveFrame.src = liveUrl;
     $("live-titolo").textContent = st.titolo || "Diretta in corso";
     $("live-apri").href = st.link;
-    $("live-apri").textContent = "Non parte? Aprila su " + l.nome + " →";
+    $("live-apri").textContent = "Apri su " + l.nome + " →";
     mostraLive(true);
   } else {
     liveUrl = "";
@@ -122,7 +120,6 @@ setInterval(function () {
 
 $("vai-archivio").onclick = function () { mostra(true); };
 
-/* ---------- ARCHIVIO ---------- */
 var archCaricato = false;
 function playlistFallback() {
   archGrid.hidden = true;
@@ -167,13 +164,11 @@ function caricaArchivio() {
       var b = e.target.closest(".vid");
       if (b) riproduci(lista[+b.dataset.i]);
     };
-    $("arch-ps").textContent = "Seleziona una trasmissione dall’archivio per avviare la riproduzione. Per i contenuti su Facebook, in caso di blocco del lettore integrato, puoi aprirli direttamente sulla piattaforma tramite il collegamento dedicato.";
     $("arch-ps").hidden = false;
     archPlayer.hidden = true;
   }).catch(playlistFallback);
 }
 
-/* ---------- SCHEDE ---------- */
 function mostra(archivio) {
   tabD.setAttribute("aria-selected", !archivio); tabA.setAttribute("aria-selected", archivio);
   tabD.tabIndex = archivio ? -1 : 0; tabA.tabIndex = archivio ? 0 : -1;

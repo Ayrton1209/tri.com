@@ -20,7 +20,6 @@ function riconosciLink(url) {
   // Facebook (video, live, reel, watch, share/v, fb.watch)
   if (host === "facebook.com" || host === "fb.watch" || host === "fb.com") {
     var cleanUrl = u.href;
-    // Se l'utente ha incollato un URL di plugin video già esistente, estrae href se presente
     if (u.pathname.indexOf("/plugins/video.php") !== -1 && u.searchParams.get("href")) {
       cleanUrl = u.searchParams.get("href");
     }
