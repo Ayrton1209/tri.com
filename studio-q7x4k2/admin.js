@@ -6,7 +6,7 @@ var KEY = "regia-cfg";
 
 function msg(t, ok) { var m = $("msg"); m.textContent = t; m.className = ok ? "ok" : "err"; m.hidden = false; if (ok) setTimeout(function () { m.hidden = true; }, 6000); window.scrollTo(0, 0); }
 function show(id, on) { $(id).hidden = !on; }
-function idYT(v) { v = (v || "").trim(); if (/^[\w-]{11}$/.test(v)) return v; var m = v.match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([\w-]{11})/); return m ? m[1] : ""; }
+function idYT(v) { var l = riconosciLink(v); return l && l.tipo === "yt" ? l.id : ""; } // per l'archivio: solo YouTube
 
 /* ---- cifratura ---- */
 var enc = new TextEncoder(), dec = new TextDecoder();
@@ -53,21 +53,36 @@ function scriviFile(path, dati, sha, testo) {
 }
 
 /* ---- stato ---- */
+function aggiornaForm() {
+  var on = $("f-live").checked;
+  $("f-live-txt").textContent = on ? "In diretta" : "Non in diretta";
+  show("blocco-on", on); show("blocco-off", !on);
+}
+function aggiornaRiconosci() {
+  var v = $("f-link").value.trim(), r = $("f-riconosci");
+  if (!v) { r.hidden = true; return; }
+  var l = riconosciLink(v); r.hidden = false;
+  r.className = "riconosci " + (l ? "ok" : "no");
+  r.textContent = l ? "✓ Link " + l.nome + " riconosciuto" : "✗ Link non riconosciuto: usa un link di YouTube o Facebook";
+}
+$("f-live").onchange = aggiornaForm;
+$("f-link").oninput = aggiornaRiconosci;
 function caricaStato() {
   return leggiFile("data/stato.json").then(function (r) {
     statoSha = r.sha; var s = r.dati;
-    document.querySelector('input[name=modo][value="' + (s.modo || "auto") + '"]').checked = true;
-    $("f-link").value = s.link || ""; $("f-hls").value = s.hls || ""; $("f-msg").value = s.messaggio || "";
+    $("f-live").checked = !!s.live;
+    $("f-tit").value = s.titolo || ""; $("f-link").value = s.link || ""; $("f-msg").value = s.messaggio || "";
+    aggiornaForm(); aggiornaRiconosci();
   });
 }
 $("b-stato").onclick = function () {
-  var modo = document.querySelector("input[name=modo]:checked").value, link = $("f-link").value.trim(), hls = $("f-hls").value.trim();
-  if (modo === "link" && !idYT(link)) return msg("Il link YouTube non è valido.");
-  if (modo === "hls" && !/^https:\/\/.+/.test(hls)) return msg("L’indirizzo HLS deve iniziare con https://");
+  var live = $("f-live").checked, titolo = $("f-tit").value.trim(), link = $("f-link").value.trim();
+  if (live && !titolo) return msg("Scrivi il titolo della diretta.");
+  if (live && !riconosciLink(link)) return msg("Il link non è valido: serve un link di YouTube o Facebook.");
   var b = this; b.disabled = true;
-  var dati = { modo: modo, link: link, hls: hls, messaggio: $("f-msg").value.trim(), aggiornato: new Date().toISOString() };
-  scriviFile("stato.json", dati, statoSha, "Stato diretta: " + modo)
-    .then(function (sha) { statoSha = sha; msg("Pubblicato. Sul sito tra circa 1–2 minuti.", true); })
+  var dati = { live: live, titolo: titolo, link: link, messaggio: $("f-msg").value.trim(), aggiornato: new Date().toISOString() };
+  scriviFile("stato.json", dati, statoSha, live ? "Diretta ON: " + titolo : "Diretta OFF")
+    .then(function (sha) { statoSha = sha; msg(live ? "Diretta pubblicata. Sul sito tra circa 1–2 minuti." : "Diretta terminata. Sul sito tra circa 1–2 minuti.", true); })
     .catch(function (e) { if (e.message === "conflitto") { return caricaStato().then(function () { msg("Il file era cambiato: ricarico i valori, riprova."); }); } msg(e.message); })
     .then(function () { b.disabled = false; });
 };

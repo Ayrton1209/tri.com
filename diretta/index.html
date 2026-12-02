@@ -31,15 +31,19 @@
   </div>
 
   <div class="pannello" id="pan-diretta" role="tabpanel" aria-labelledby="tab-diretta">
+    <div class="live-info" id="live-info" hidden>
+      <span class="badge-live"><span class="pallino"></span>In diretta</span>
+      <h2 id="live-titolo"></h2>
+    </div>
     <div class="video">
       <iframe id="live" title="Diretta Teleradioimmagine" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen hidden></iframe>
-      <video id="live-hls" controls playsinline hidden></video>
       <div id="live-off" class="offline" hidden>
         <p class="eyebrow">Diretta non attiva</p>
         <p id="live-msg"></p>
         <button class="btn" id="vai-archivio" type="button">Vai all’archivio</button>
       </div>
     </div>
+    <p class="nota" id="live-origine" hidden><a id="live-apri" href="#" target="_blank" rel="noopener">Non parte? Aprila sulla piattaforma →</a></p>
     <p class="nota">Se la diretta non parte, trovi tutte le puntate precedenti nella sezione Archivio.</p>
   </div>
 
@@ -57,11 +61,12 @@
 
 <footer><div class="wrap">
   <span><strong style="color:#fff">Teleradioimmagine</strong> – Paola (CS)</span>
-  <span>© <span id="anno"></span> Tutti i diritti riservati</span>
+  <span>© <span id="anno"></span> Tutti i diritti riservati <a class="regia" href="../studio-q7x4k2/index.html" aria-label="Area riservata" rel="nofollow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></a></span>
 </div></footer>
 
 <script src="../assets/js/common.js"></script>
 <script src="../assets/js/config.js"></script>
+<script src="../assets/js/link.js"></script>
 <script src="../assets/js/tv.js"></script>
 </body>
 </html>

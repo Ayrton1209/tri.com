@@ -25,28 +25,18 @@
 </div></div>
 
 <section class="scura"><div class="wrap reveal">
-  <div class="radio" id="radio-box">
-    <button class="play" id="play" aria-label="Avvia la radio">
-      <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-      <svg class="ico-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-    </button>
-    <div>
-      <h3>Teleradioimmagine · Studio</h3>
-      <p class="stato-radio" id="stato-radio" role="status" aria-live="polite">Pronta all’ascolto</p>
-      <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <label class="vol">Volume
-        <input type="range" id="vol" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">
-      </label>
-      <a class="btn" id="apri-radio" href="#" target="_blank" rel="noopener" hidden>Apri la radio in una nuova scheda</a>
-    </div>
+  <div class="radio-link">
+    <p class="eyebrow">Teleradioimmagine · Studio</p>
+    <h2>Ascolta la radio in diretta</h2>
+    <p>Lo streaming si apre in una nuova scheda del browser: premi il pulsante e l’audio parte da lì. Puoi lasciare la scheda aperta e continuare a navigare sul sito.</p>
+    <a class="btn primario" id="apri-radio" href="#" target="_blank" rel="noopener">Apri la radio ↗</a>
   </div>
-  <audio id="audio" preload="none"></audio>
 </div></section>
 </main>
 
 <footer><div class="wrap">
   <span><strong style="color:#fff">Teleradioimmagine</strong> – Paola (CS)</span>
-  <span>© <span id="anno"></span> Tutti i diritti riservati</span>
+  <span>© <span id="anno"></span> Tutti i diritti riservati <a class="regia" href="../studio-q7x4k2/index.html" aria-label="Area riservata" rel="nofollow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></a></span>
 </div></footer>
 
 <script src="../assets/js/common.js"></script>

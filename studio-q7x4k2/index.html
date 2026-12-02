@@ -30,6 +30,15 @@ input[type=text],input[type=password],input[type=url],input[type=date],textarea{
 details{margin-top:.5rem} summary{cursor:pointer;font-family:"Archivo",Arial,sans-serif;font-weight:700}
 ol,ul{padding-left:1.3rem;margin:.5rem 0}
 code{background:var(--cielo);padding:.1rem .3rem;border-radius:2px;font-size:.9em}
+.interr{display:flex;align-items:center;gap:.8rem;margin:0 0 .4rem;cursor:pointer;font-size:1.1rem;letter-spacing:0;color:var(--testo)}
+.interr input{position:absolute;opacity:0}
+.sw{width:3.4rem;height:1.9rem;border-radius:1rem;background:#8798A9;position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:.2rem;left:.2rem;width:1.5rem;height:1.5rem;border-radius:50%;background:#fff;transition:transform .2s}
+.interr input:checked+.sw{background:var(--segnale)}
+.interr input:checked+.sw::after{transform:translateX(1.5rem)}
+.interr input:focus-visible+.sw{outline:3px solid var(--onda);outline-offset:2px}
+.riconosci{margin-top:.5rem;font-family:"Archivo",Arial,sans-serif;font-weight:700;font-size:.9rem}
+.riconosci.ok{color:#14532D}.riconosci.no{color:#7A1510}
 @media(max-width:40rem){.griglia2{grid-template-columns:1fr}}
 </style>
 </head>
@@ -63,18 +72,24 @@ code{background:var(--cielo);padding:.1rem .3rem;border-radius:2px;font-size:.9e
 <!-- Pannello -->
 <div id="pannello" hidden>
 <section class="box">
-  <h2>Stato della diretta</h2>
-  <div class="modi" id="modi">
-    <label><input type="radio" name="modo" value="auto"><span><strong>Automatico – canale YouTube</strong><small>Mostra la diretta del canale appena parte (da OBS o da YouTube Studio). Se il canale non è in onda, YouTube mostra “video non disponibile”: usa Offline.</small></span></label>
-    <label><input type="radio" name="modo" value="link"><span><strong>Link specifico</strong><small>Incolla il link di una diretta o di un video YouTube.</small></span></label>
-    <label><input type="radio" name="modo" value="hls"><span><strong>Stream HLS proprio (OBS verso un tuo server)</strong><small>Indirizzo <code>https://…/index.m3u8</code>.</small></span></label>
-    <label><input type="radio" name="modo" value="offline"><span><strong>Offline</strong><small>Il sito mostra un avviso e rimanda all’archivio.</small></span></label>
+  <h2>Diretta</h2>
+  <label class="interr"><input type="checkbox" id="f-live"><span class="sw" aria-hidden="true"></span><strong id="f-live-txt">Non in diretta</strong></label>
+
+  <div id="blocco-on" hidden>
+    <label for="f-tit">Titolo della diretta</label>
+    <input type="text" id="f-tit" placeholder="Es. Telegiornale della sera" maxlength="120">
+    <label for="f-link">Link della diretta (YouTube o Facebook)</label>
+    <input type="url" id="f-link" placeholder="https://www.youtube.com/watch?v=…  oppure  https://www.facebook.com/…/videos/…">
+    <p id="f-riconosci" class="riconosci" hidden></p>
+    <p class="nota" style="margin-top:.6rem">Su Facebook il video o la diretta deve essere <strong>pubblico</strong>, altrimenti sul sito non si vede.</p>
   </div>
-  <label for="f-link">Link YouTube (modo “Link specifico”)</label><input type="url" id="f-link" placeholder="https://www.youtube.com/watch?v=…">
-  <label for="f-hls">Indirizzo .m3u8 (modo HLS)</label><input type="url" id="f-hls" placeholder="https://…/index.m3u8">
-  <label for="f-msg">Messaggio da mostrare quando sei offline</label><textarea id="f-msg" rows="2" placeholder="Prossima diretta domani alle 20:30"></textarea>
-  <div class="azioni"><button class="btn p" id="b-stato">Pubblica stato</button><a class="btn s" href="../diretta/index.html" target="_blank" rel="noopener">Controlla il sito</a></div>
-  <p class="nota">La modifica arriva sul sito in circa 1–2 minuti (il tempo che GitHub Pages ripubblica) e i visitatori la vedono entro un minuto.</p>
+  <div id="blocco-off">
+    <label for="f-msg">Messaggio da mostrare sul sito (facoltativo)</label>
+    <textarea id="f-msg" rows="2" placeholder="Prossima diretta domani alle 20:30"></textarea>
+  </div>
+
+  <div class="azioni"><button class="btn p" id="b-stato">Pubblica</button><a class="btn s" href="../diretta/index.html" target="_blank" rel="noopener">Controlla il sito</a></div>
+  <p class="nota">La modifica arriva sul sito in circa 1–2 minuti (il tempo che GitHub Pages ripubblica); chi ha la pagina aperta la vede entro un minuto.</p>
 </section>
 
 <section class="box">
@@ -87,22 +102,10 @@ code{background:var(--cielo);padding:.1rem .3rem;border-radius:2px;font-size:.9e
   <div class="azioni"><button class="btn s" id="b-aggiungi">Aggiungi alla lista</button><button class="btn p" id="b-archivio">Pubblica archivio</button></div>
 </section>
 
-<section class="box">
-  <h2>Usare OBS</h2>
-  <p><strong>Via YouTube (consigliato).</strong> È la strada più semplice: OBS trasmette a YouTube e il sito mostra la diretta del canale.</p>
-  <ol>
-    <li>Una sola volta: su YouTube Studio attiva le dirette (verifica del canale, può richiedere 24 ore) e controlla che l’incorporamento sia consentito.</li>
-    <li>OBS → Impostazioni → Stream → Servizio <em>YouTube – RTMPS</em> → collega l’account (oppure incolla la chiave stream da YouTube Studio → Crea → Trasmetti in diretta).</li>
-    <li>Premi <em>Avvia la trasmissione</em> in OBS, poi qui scegli <strong>Automatico</strong> e pubblica.</li>
-    <li>A fine puntata scegli <strong>Offline</strong> e pubblica.</li>
-  </ol>
-  <details><summary>Con un tuo server (HLS)</summary>
-    <p>OBS può trasmettere a un server RTMP tuo (per esempio nginx-rtmp o MediaMTX) che produce un flusso HLS. Il sito lo legge se l’indirizzo è <code>https://</code> (il sito è in HTTPS e blocca i flussi <code>http://</code>), come per la radio. Inserisci l’indirizzo <code>.m3u8</code> nel modo HLS.</p>
-  </details>
-</section>
 <div class="azioni"><button class="btn s" id="b-esci">Esci e dimentica il token da questo browser</button></div>
 </div>
 </div></main>
+<script src="../assets/js/link.js"></script>
 <script src="admin.js"></script>
 </body>
 </html>

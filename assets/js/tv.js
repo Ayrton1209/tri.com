@@ -1,8 +1,8 @@
 // Pagina Diretta e archivio (usa CHANNEL_ID da config.js)
-// Stato della diretta: data/stato.json (lo cambia il pannello admin)
+// Stato della diretta: data/stato.json (lo cambia il pannello regia)
 // Archivio: data/archivio.json (lo aggiorna la GitHub Action e il pannello admin)
 var $ = function (id) { return document.getElementById(id); };
-var liveFrame = $("live"), liveHls = $("live-hls"), liveOff = $("live-off"), liveMsg = $("live-msg");
+var liveFrame = $("live"), liveOff = $("live-off"), liveMsg = $("live-msg");
 var archFrame = $("archivio-video"), archGrid = $("archivio-lista"), archPlayer = $("archivio-player");
 var tabD = $("tab-diretta"), tabA = $("tab-archivio"), panD = $("pan-diretta"), panA = $("pan-archivio");
 var HAS_CH = CHANNEL_ID.indexOf("UC") === 0;
@@ -16,53 +16,33 @@ function leggi(nome) {
 function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
 
 /* ---------- DIRETTA ---------- */
-var liveKey = "", hlsObj = null;
-function fermaHls() {
-  if (hlsObj) { hlsObj.destroy(); hlsObj = null; }
-  liveHls.pause(); liveHls.removeAttribute("src"); liveHls.load();
-}
-function mostraLive(cosa) { // "yt" | "hls" | "off"
-  liveFrame.hidden = cosa !== "yt"; liveHls.hidden = cosa !== "hls"; liveOff.hidden = cosa !== "off";
-  document.querySelector(".pallino").classList.toggle("spento", cosa === "off");
-}
-function avviaHls(url) {
-  fermaHls();
-  if (liveHls.canPlayType("application/vnd.apple.mpegurl")) { liveHls.src = url; liveHls.play().catch(function () {}); return; }
-  var s = document.createElement("script");
-  s.src = "https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.8/hls.min.js";
-  s.onload = function () {
-    if (!window.Hls || !Hls.isSupported()) return;
-    hlsObj = new Hls(); hlsObj.loadSource(url); hlsObj.attachMedia(liveHls);
-    hlsObj.on(Hls.Events.MANIFEST_PARSED, function () { liveHls.play().catch(function () {}); });
-  };
-  document.head.appendChild(s);
-}
-function idYouTube(v) {
-  v = (v || "").trim();
-  if (/^[\w-]{11}$/.test(v)) return v;
-  var m = v.match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([\w-]{11})/);
-  return m ? m[1] : "";
+// stato.json: { live: true|false, titolo, link (YouTube o Facebook), messaggio }
+var liveKey = "", liveUrl = "";
+function mostraLive(acceso) {
+  liveFrame.hidden = !acceso; liveOff.hidden = acceso;
+  $("live-info").hidden = !acceso; $("live-origine").hidden = !acceso;
+  document.querySelector(".tabs .pallino").classList.toggle("spento", !acceso);
 }
 function applicaStato(st) {
   st = st || {};
-  var modo = st.modo || "auto", key = JSON.stringify([modo, st.link, st.hls, st.messaggio]);
+  var key = JSON.stringify([st.live, st.titolo, st.link, st.messaggio]);
   if (key === liveKey) return;          // niente cambiamenti: non ricaricare il player
   liveKey = key;
-  fermaHls(); liveFrame.removeAttribute("src");
-  var id = modo === "link" ? idYouTube(st.link) : "";
-  if (modo === "link" && id) {
-    liveFrame.src = "https://www.youtube.com/embed/" + id + "?rel=0"; mostraLive("yt");
-  } else if (modo === "hls" && /^https:\/\//.test(st.hls || "")) {
-    avviaHls(st.hls); mostraLive("hls");
-  } else if (modo === "auto" && HAS_CH) {
-    liveFrame.src = "https://www.youtube.com/embed/live_stream?channel=" + CHANNEL_ID; mostraLive("yt");
+  liveFrame.removeAttribute("src");
+  var l = st.live ? riconosciLink(st.link) : null;
+  if (l) {
+    liveUrl = l.embed; liveFrame.src = liveUrl;
+    $("live-titolo").textContent = st.titolo || "Diretta in corso";
+    $("live-apri").href = st.link; $("live-apri").textContent = "Non parte? Aprila su " + l.nome + " →";
+    mostraLive(true);
   } else {
+    liveUrl = "";
     liveMsg.textContent = st.messaggio || "In questo momento non siamo in diretta. Rivedi le puntate nell’archivio.";
-    mostraLive("off");
+    mostraLive(false);
   }
 }
 function aggiornaStato() {
-  leggi("stato.json").then(applicaStato).catch(function () { if (!liveKey) applicaStato({ modo: "auto" }); });
+  leggi("stato.json").then(applicaStato).catch(function () { if (!liveKey) applicaStato({ live: false }); });
 }
 aggiornaStato();
 setInterval(function () { if (!document.hidden && !panD.hidden) aggiornaStato(); }, 60000);
@@ -108,11 +88,10 @@ function mostra(archivio) {
   panD.hidden = archivio; panA.hidden = !archivio;
   if (archivio) {
     caricaArchivio();
-    if (liveFrame.src) liveFrame.src = liveFrame.src; // ferma la diretta
-    liveHls.pause();
+    liveFrame.removeAttribute("src");                // ferma la diretta
   } else {
+    if (liveUrl) liveFrame.src = liveUrl;            // riprende la diretta
     aggiornaStato();
-    if (!liveHls.hidden && liveHls.src) liveHls.play().catch(function () {});
     archFrame.removeAttribute("src");                // ferma l'archivio
   }
 }
