@@ -106,3 +106,6 @@ a.card:hover,a.card:focus-visible{transform:translateY(-3px);box-shadow:0 14px 2
 a.card h2{font-size:1.35rem;margin:.1rem 0 .4rem;color:var(--mare)}
 a.card .vai{display:inline-block;margin-top:.6rem;font-family:"Archivo",Arial,sans-serif;font-weight:700;font-size:.9rem;color:var(--segnale)}
 
+
+[hidden]{display:none!important}
+#apri-radio{margin-top:.25rem}

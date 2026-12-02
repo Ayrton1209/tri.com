@@ -1,13 +1,24 @@
 // Pagina Radio (usa STREAM da config.js)
 var audio = document.getElementById("audio"), play = document.getElementById("play");
 var box = document.getElementById("radio-box"), stato = document.getElementById("stato-radio");
+var apri = document.getElementById("apri-radio");
+apri.href = STREAM;
+// Su una pagina HTTPS il browser blocca gli stream http://: in quel caso si apre in una nuova scheda
+var MISTO = location.protocol === "https:" && STREAM.indexOf("http:") === 0;
+if (MISTO) {
+  apri.hidden = false;
+  document.querySelector(".vol").hidden = true;
+  stato.textContent = "Si apre in una nuova scheda";
+}
 function fermaRadio(msg) {
   audio.pause(); audio.removeAttribute("src"); audio.load(); // niente buffer vecchio al riavvio
   play.classList.remove("attivo"); box.classList.remove("in-onda");
   play.setAttribute("aria-label", "Avvia la radio");
   stato.textContent = msg || "Pronta all’ascolto";
+  if (msg) apri.hidden = false;
 }
 play.onclick = function () {
+  if (MISTO) { window.open(STREAM, "_blank", "noopener"); return; }
   if (play.classList.contains("attivo")) { fermaRadio(); return; }
   stato.textContent = "Connessione in corso…";
   audio.src = STREAM;
