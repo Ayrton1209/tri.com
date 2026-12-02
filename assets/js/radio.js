@@ -1,0 +1,22 @@
+// Pagina Radio (usa STREAM da config.js)
+var audio = document.getElementById("audio"), play = document.getElementById("play");
+var box = document.getElementById("radio-box"), stato = document.getElementById("stato-radio");
+function fermaRadio(msg) {
+  audio.pause(); audio.removeAttribute("src"); audio.load(); // niente buffer vecchio al riavvio
+  play.classList.remove("attivo"); box.classList.remove("in-onda");
+  play.setAttribute("aria-label", "Avvia la radio");
+  stato.textContent = msg || "Pronta all’ascolto";
+}
+play.onclick = function () {
+  if (play.classList.contains("attivo")) { fermaRadio(); return; }
+  stato.textContent = "Connessione in corso…";
+  audio.src = STREAM;
+  audio.play().then(function () {
+    play.classList.add("attivo"); play.setAttribute("aria-label", "Metti in pausa la radio");
+  }).catch(function () { fermaRadio("Impossibile avviare lo streaming. Riprova tra poco."); });
+};
+audio.addEventListener("playing", function(){ box.classList.add("in-onda"); stato.textContent = "● In onda adesso"; });
+audio.addEventListener("waiting", function(){ stato.textContent = "Caricamento…"; });
+audio.addEventListener("error", function(){ if (audio.getAttribute("src")) fermaRadio("Streaming non raggiungibile al momento."); });
+document.getElementById("vol").oninput = function(){ audio.volume = this.value; };
+audio.volume = .8;

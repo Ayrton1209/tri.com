@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radio – Teleradioimmagine</title>
+<meta name="description" content="Ascolta la radio in streaming di Teleradioimmagine.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<header><div class="wrap top">
+  <a class="logo" href="../index.html">Teleradioimmagine <span>Paola</span></a>
+  <nav aria-label="Principale"><a href="../index.html">Home</a><a href="../diretta/index.html">Diretta e archivio</a><a href="../radio/index.html" aria-current="page">Radio</a><a href="../contatti/index.html">Contatti</a></nav>
+</div></header>
+
+<main>
+<div class="pagehead"><div class="wrap">
+  <p class="eyebrow">Audio</p>
+  <h1>Radio in streaming</h1>
+  <p class="lead">Ascolta la nostra programmazione radiofonica in tempo reale, anche mentre lavori o sei in viaggio.</p>
+</div></div>
+
+<section class="scura"><div class="wrap reveal">
+  <div class="radio" id="radio-box">
+    <button class="play" id="play" aria-label="Avvia la radio">
+      <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      <svg class="ico-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+    </button>
+    <div>
+      <h3>Teleradioimmagine · Studio</h3>
+      <p class="stato-radio" id="stato-radio" role="status" aria-live="polite">Pronta all’ascolto</p>
+      <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <label class="vol">Volume
+        <input type="range" id="vol" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">
+      </label>
+    </div>
+  </div>
+  <audio id="audio" preload="none"></audio>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span><strong style="color:#fff">Teleradioimmagine</strong> – Paola (CS)</span>
+  <span>© <span id="anno"></span> Tutti i diritti riservati</span>
+</div></footer>
+
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/radio.js"></script>
+</body>
+</html>

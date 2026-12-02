@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diretta e archivio – Teleradioimmagine</title>
+<meta name="description" content="Guarda la diretta TV di Teleradioimmagine e rivedi le puntate dall’archivio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<header><div class="wrap top">
+  <a class="logo" href="../index.html">Teleradioimmagine <span>Paola</span></a>
+  <nav aria-label="Principale"><a href="../index.html">Home</a><a href="../diretta/index.html" aria-current="page">Diretta e archivio</a><a href="../radio/index.html">Radio</a><a href="../contatti/index.html">Contatti</a></nav>
+</div></header>
+
+<main>
+<div class="pagehead"><div class="wrap">
+  <p class="eyebrow">Video</p>
+  <h1>Diretta e archivio</h1>
+  <p class="lead">Seguici in diretta oppure scegli una puntata passata dall’archivio: tutte le trasmissioni restano disponibili da rivedere.</p>
+</div></div>
+
+<section><div class="wrap reveal">
+  <div class="tabs" role="tablist" aria-label="Diretta o archivio">
+    <button role="tab" id="tab-diretta" aria-selected="true" aria-controls="pan-diretta"><span class="pallino"></span>Diretta</button>
+    <button role="tab" id="tab-archivio" aria-selected="false" aria-controls="pan-archivio" tabindex="-1">Archivio</button>
+  </div>
+
+  <div class="pannello" id="pan-diretta" role="tabpanel" aria-labelledby="tab-diretta">
+    <div class="video"><iframe id="live" title="Diretta Teleradioimmagine" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+    <p class="nota">Se la diretta non è attiva in questo momento, trovi tutte le puntate precedenti nella sezione Archivio.</p>
+  </div>
+
+  <div class="pannello" id="pan-archivio" role="tabpanel" aria-labelledby="tab-archivio" hidden>
+    <div class="video"><iframe id="archivio-video" title="Archivio dirette" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+    <p class="nota">Scegli la puntata dalla lista all’interno del lettore.</p>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span><strong style="color:#fff">Teleradioimmagine</strong> – Paola (CS)</span>
+  <span>© <span id="anno"></span> Tutti i diritti riservati</span>
+</div></footer>
+
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/tv.js"></script>
+</body>
+</html>
