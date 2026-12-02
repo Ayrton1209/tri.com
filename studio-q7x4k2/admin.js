@@ -1,4 +1,5 @@
 // Pannello Regia & Gestione con Supabase Auth e controllo ruoli ('admin' / 'programmatore')
+// Compatibile sia con chiavi JWT (eyJ...) sia con nuove Publishable key (sb_publishable_...)
 var $ = function (id) { return document.getElementById(id); };
 var SESSION = null;
 var USER_ROLE = "admin";
@@ -26,18 +27,29 @@ function show(id, on) { $(id).hidden = !on; }
 function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
 function idYT(v) { var l = riconosciLink(v); return l && l.tipo === "yt" ? l.id : ""; }
 
+/* ---- Headers Supabase compatibili con sb_publishable_ e JWT ---- */
+function buildHeaders(useUserToken, extra) {
+  var h = {
+    "apikey": SUPABASE_ANON_KEY,
+    "Content-Type": "application/json"
+  };
+  var bearer = (useUserToken && SESSION && SESSION.access_token) ? SESSION.access_token : SUPABASE_ANON_KEY;
+  if (bearer) h["Authorization"] = "Bearer " + bearer;
+  if (extra) {
+    Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
+  }
+  return h;
+}
+
 /* ---- Chiamate Supabase ---- */
 function sbAuth(endpoint, body) {
   return fetch(SB_URL + "/auth/v1/" + endpoint, {
     method: "POST",
-    headers: {
-      "apikey": SUPABASE_ANON_KEY,
-      "Content-Type": "application/json"
-    },
+    headers: buildHeaders(false),
     body: JSON.stringify(body)
   }).then(function (r) {
     return r.json().then(function (data) {
-      if (!r.ok) throw new Error(data.error_description || data.msg || "Credenziali non valide");
+      if (!r.ok) throw new Error(data.error_description || data.error || data.msg || "Credenziali non valide");
       return data;
     });
   });
@@ -45,20 +57,27 @@ function sbAuth(endpoint, body) {
 
 function sbRest(path, opt) {
   opt = opt || {};
-  var headers = {
-    "apikey": SUPABASE_ANON_KEY,
-    "Authorization": "Bearer " + (SESSION ? SESSION.access_token : SUPABASE_ANON_KEY),
-    "Content-Type": "application/json"
-  };
-  if (opt.prefer) headers["Prefer"] = opt.prefer;
+  var extra = {};
+  if (opt.prefer) extra["Prefer"] = opt.prefer;
+
   return fetch(SB_URL + "/rest/v1/" + path, {
     method: opt.method || "GET",
-    headers: headers,
+    headers: buildHeaders(true, extra),
     body: opt.body ? JSON.stringify(opt.body) : undefined,
     cache: "no-store"
   }).then(function (r) {
-    if (r.status === 401 || r.status === 403) throw new Error("Permessi insufficienti o sessione scaduta.");
-    if (!r.ok) return r.text().then(function (txt) { throw new Error("Errore database (" + r.status + "): " + txt); });
+    if (r.status === 401 || r.status === 403) {
+      return r.text().then(function (txt) {
+        var detail = "";
+        try { var j = JSON.parse(txt); detail = j.message || j.msg || j.error_description || ""; } catch (e) {}
+        throw new Error("Permessi insufficienti o sessione scaduta." + (detail ? " (" + detail + ")" : ""));
+      });
+    }
+    if (!r.ok) {
+      return r.text().then(function (txt) {
+        throw new Error("Errore database (" + r.status + "): " + txt);
+      });
+    }
     if (r.status === 204) return null;
     return r.text().then(function (t) { return t ? JSON.parse(t) : null; });
   });
@@ -81,11 +100,13 @@ function cancellaSessione() {
 }
 
 function verificaRuoloECarica() {
-  if (!SESSION || !SESSION.user) return Promise.reject(new Error("Sessione non valida"));
+  if (!SESSION || !SESSION.user || !SESSION.user.id) {
+    return Promise.reject(new Error("Sessione non valida. Effettua nuovamente il login."));
+  }
   return sbRest("user_roles?user_id=eq." + encodeURIComponent(SESSION.user.id) + "&select=role")
     .then(function (rows) {
       if (!rows || !rows.length) {
-        throw new Error("Account autenticato ma nessun ruolo assegnato in 'user_roles'. Chiedi al programmatore.");
+        throw new Error("Nessun ruolo trovato in 'user_roles' per l'utente " + SESSION.user.email + ".");
       }
       USER_ROLE = rows[0].role;
       $("utente-email").textContent = SESSION.user.email + " ";
@@ -308,7 +329,6 @@ $("b-sync-yt").onclick = function () {
   var b = this; b.disabled = true;
   $("sync-info").textContent = "Recupero video dal canale in corso...";
 
-  // Se c'è una YouTube Data API Key, usiamo la playlist Uploads ("UU" + channel_id senza "UC") per prendere fino a 50 video
   if (siteConfig.youtube_api_key) {
     var uploadsId = "UU" + chId.slice(2);
     var apiUrl = "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=" +
@@ -325,7 +345,7 @@ $("b-sync-yt").onclick = function () {
           titolo: sn.title || "Video YouTube",
           data_pubblicazione: (sn.publishedAt || "").slice(0, 10),
           categoria: "Consiglio Comunale",
-          visibile: false // Di default importati come NASCOSTI così l'admin decide quali attivare!
+          visibile: false
         } : null;
       }).filter(Boolean);
       return salvaNuoviDaYouTube(items);
@@ -334,7 +354,6 @@ $("b-sync-yt").onclick = function () {
       $("sync-info").textContent = "";
     }).then(function () { b.disabled = false; });
   } else {
-    // Senza API Key: usa il feed XML pubblico tramite corsproxy / rss2json gratuito (ultimi 15 video)
     var feedUrl = "https://www.youtube.com/feeds/videos.xml?channel_id=" + encodeURIComponent(chId);
     fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(feedUrl))
       .then(function (r) {
@@ -350,7 +369,7 @@ $("b-sync-yt").onclick = function () {
             titolo: it.title || "Video YouTube",
             data_pubblicazione: (it.pubDate || "").slice(0, 10),
             categoria: "Consiglio Comunale",
-            visibile: false // Importati come NASCOSTI: l'admin li spunta per renderli visibili
+            visibile: false
           } : null;
         }).filter(Boolean);
         return salvaNuoviDaYouTube(items);
@@ -428,13 +447,14 @@ if (!HAS_SB) {
   show("sez-no-sb", true);
 } else {
   var saved = leggiSessione();
-  if (saved) {
+  if (saved && saved.access_token && saved.user) {
     SESSION = saved;
     verificaRuoloECarica().catch(function () {
       cancellaSessione();
       show("sez-login", true);
     });
   } else {
+    cancellaSessione();
     show("sez-login", true);
   }
 }

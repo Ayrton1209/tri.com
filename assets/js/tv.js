@@ -73,7 +73,7 @@ function mostraLive(acceso) {
 function applicaStato(st) {
   st = st || {};
   var key = JSON.stringify([st.live, st.titolo, st.link, st.messaggio]);
-  if (key === liveKey) return; // Nessun cambiamento: non ricarica l'iframe video
+  if (key === liveKey) return;
   liveKey = key;
   liveFrame.removeAttribute("src");
   var l = st.live ? riconosciLink(st.link) : null;
@@ -102,7 +102,6 @@ function aggiornaStato() {
 
 caricaConfigDinamica().then(aggiornaStato);
 
-// Controlla stato ogni ~60s + jitter casuale (0-15s) per distribuire le richieste se ci sono 1000 utenti connessi
 var intervalloPoll = 60000 + Math.floor(Math.random() * 15000);
 setInterval(function () {
   if (!document.hidden && !panD.hidden) aggiornaStato();
