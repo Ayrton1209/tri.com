@@ -118,14 +118,18 @@ function verificaRuoloECarica() {
         badge.textContent = "Programmatore";
         badge.className = "badge-ruolo prog";
         show("sez-programmatore", true);
+        show("sez-contatti", true);
       } else {
         badge.textContent = "Admin";
         badge.className = "badge-ruolo";
         show("sez-programmatore", false);
+        show("sez-contatti", false);
       }
       show("sez-login", false);
       show("pannello", true);
-      return Promise.all([caricaStato(), caricaArchivio(), caricaConfigTecnica()]);
+      var caricamenti = [caricaStato(), caricaArchivio(), caricaConfigTecnica()];
+      if (USER_ROLE === "programmatore") caricamenti.push(caricaContatti());
+      return Promise.all(caricamenti);
     });
 }
 
@@ -454,6 +458,58 @@ $("b-salva-prog").onclick = function () {
   }).then(function () {
     Object.assign(siteConfig, payload);
     msg("Configurazione tecnica salvata con successo.", true);
+  }).catch(function (e) {
+    msg(e.message);
+  }).then(function () { b.disabled = false; });
+};
+
+/* ---- 4. Contatti e visibilità (solo programmatore) ---- */
+function aggiornaInterruttoriContatti() {
+  $("c-foot-txt").textContent = $("c-foot").checked ? "Contatti a fine pagina visibili" : "Contatti a fine pagina nascosti";
+  $("c-pag-txt").textContent = $("c-pag").checked ? "Pagina Contatti visibile" : "Pagina Contatti nascosta";
+}
+$("c-foot").onchange = aggiornaInterruttoriContatti;
+$("c-pag").onchange = aggiornaInterruttoriContatti;
+
+function caricaContatti() {
+  return sbRest("site_contatti?id=eq.1&select=*").then(function (rows) {
+    var c = (rows && rows[0]) || null;
+    if (!c) {
+      msg("Tabella contatti non trovata o vuota: esegui SUPABASE_CONTATTI.sql nel SQL Editor di Supabase.");
+      c = { telefono: "", email: "", sede: "", chi_siamo: "", mostra_footer: true, mostra_pagina: true };
+    }
+    $("c-tel").value = c.telefono || "";
+    $("c-mail").value = c.email || "";
+    $("c-sede").value = c.sede || "";
+    $("c-chi").value = c.chi_siamo || "";
+    $("c-foot").checked = c.mostra_footer !== false;
+    $("c-pag").checked = c.mostra_pagina !== false;
+    aggiornaInterruttoriContatti();
+  }).catch(function (e) {
+    msg("Contatti non caricati: " + e.message);
+  });
+}
+
+$("b-salva-contatti").onclick = function () {
+  if (USER_ROLE !== "programmatore") return msg("Azione consentita solo al programmatore.");
+  var mail = $("c-mail").value.trim();
+  if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return msg("L'indirizzo email non sembra valido.");
+  var b = this; b.disabled = true;
+  sbRest("site_contatti?id=eq.1", {
+    method: "PATCH",
+    prefer: "return=representation",
+    body: {
+      telefono: $("c-tel").value.trim(),
+      email: mail,
+      sede: $("c-sede").value.trim(),
+      chi_siamo: $("c-chi").value.trim(),
+      mostra_footer: $("c-foot").checked,
+      mostra_pagina: $("c-pag").checked,
+      aggiornato_at: new Date().toISOString()
+    }
+  }).then(function (res) {
+    if (!res || !res.length) throw new Error("Nessuna riga aggiornata: esegui SUPABASE_CONTATTI.sql su Supabase e controlla di avere il ruolo programmatore.");
+    msg("Contatti salvati. Sono già aggiornati sul sito.", true);
   }).catch(function (e) {
     msg(e.message);
   }).then(function () { b.disabled = false; });

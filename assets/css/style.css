@@ -299,3 +299,8 @@ a.card.card-radio:hover img{transform:rotate(-4deg) scale(1.12)}
   .tema-radio .radio.in-onda .play::after{animation:none}
   .progresso{transition:none}
 }
+
+/* Contatti a fine pagina (compilati da contatti.js) */
+.foot-contatti{flex-basis:100%;display:flex;flex-wrap:wrap;gap:.35rem 1.5rem;padding-top:.9rem;margin-top:.2rem;border-top:1px solid rgba(255,255,255,.14)}
+.foot-contatti a{color:inherit;text-underline-offset:3px}
+.foot-contatti a:hover{color:#fff}

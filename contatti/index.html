@@ -19,7 +19,7 @@
   <nav aria-label="Principale"><a href="../index.html">Home</a><a href="../diretta/index.html">Diretta e archivio</a><a href="../radio/index.html">Radio</a><a href="../contatti/index.html" aria-current="page">Contatti</a></nav>
 </div></header>
 
-<main>
+<main id="main-contatti">
 <div class="pagehead"><div class="wrap">
   <p class="eyebrow">Informazioni</p>
   <h1>Contatti e informazioni</h1>
@@ -28,10 +28,10 @@
 
 <section><div class="wrap reveal">
   <div class="griglia" style="margin-top:0">
-    <div class="card"><h3>Telefono</h3><p><a href="tel:+390000000000">da inserire</a></p></div>
-    <div class="card"><h3>Email</h3><p><a href="mailto:info@example.it">da inserire</a></p></div>
-    <div class="card"><h3>Sede</h3><p>Paola (CS)<br>Calabria</p></div>
-    <div class="card"><h3>Chi siamo</h3><p>Teleradioimmagine racconta il territorio con dirette televisive, archivio delle puntate e radio in streaming.</p></div>
+    <div class="card" id="card-tel" hidden><h3>Telefono</h3><p><a id="c-tel" href="#"></a></p></div>
+    <div class="card" id="card-mail" hidden><h3>Email</h3><p><a id="c-mail" href="#"></a></p></div>
+    <div class="card"><h3>Sede</h3><p id="c-sede">Paola (CS)<br>Calabria</p></div>
+    <div class="card"><h3>Chi siamo</h3><p id="c-chi">Teleradioimmagine racconta il territorio con dirette televisive, archivio delle puntate e radio in streaming.</p></div>
   </div>
 </div></section>
 </main>
@@ -42,5 +42,7 @@
 </div></footer>
 
 <script src="../assets/js/common.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/contatti.js"></script>
 </body>
 </html>

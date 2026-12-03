@@ -15,13 +15,14 @@ assets/js/config.js   Impostazioni (ID canale YouTube, URL radio)
 assets/js/common.js   Script comune (anno, animazioni)
 assets/js/tv.js       Script pagina Diretta
 assets/js/radio.js    Script pagina Radio
+assets/js/contatti.js Contatti da Supabase (pagina, footer, visibilità)
 ```
 
 ## Da fare prima di pubblicare
 
 1. In `assets/js/config.js` inserisci `CHANNEL_ID` (ID canale YouTube, inizia con `UC`).
 2. Lo stream radio deve essere `https://`: GitHub Pages è in HTTPS e il browser blocca l'audio `http://` (contenuto misto).
-3. In `contatti/index.html` sostituisci telefono ed email.
+3. Esegui `SUPABASE_CONTATTI.sql` nel SQL Editor di Supabase, poi inserisci telefono, email, sede e testo "Chi siamo" dal pannello (account Programmatore → "Contatti e visibilità"). Da lì puoi anche nascondere i contatti a fine pagina o l'intera pagina Contatti.
 
 ## Pubblicazione
 

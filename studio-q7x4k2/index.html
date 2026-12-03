@@ -193,6 +193,47 @@ input[type=text],input[type=email],input[type=password],input[type=url],input[ty
       <button class="btn v" id="b-salva-prog">Salva configurazione tecnica</button>
     </div>
   </section>
+
+  <!-- 4. CONTATTI E VISIBILITÀ (solo programmatore) -->
+  <section class="box prog" id="sez-contatti" hidden>
+    <h2>
+      <span>Contatti e visibilità</span>
+      <span class="badge-ruolo prog">Solo Programmatore</span>
+    </h2>
+    <p class="nota" style="margin:0 0 .8rem">Dati mostrati nella pagina Contatti e a fine pagina. I campi lasciati vuoti non vengono mostrati.</p>
+
+    <div class="griglia2">
+      <div>
+        <label for="c-tel">Telefono</label>
+        <input type="text" id="c-tel" placeholder="+39 000 0000000" autocomplete="off">
+      </div>
+      <div>
+        <label for="c-mail">Email</label>
+        <input type="email" id="c-mail" placeholder="info@dominio.it" autocomplete="off">
+      </div>
+    </div>
+    <label for="c-sede">Sede</label>
+    <textarea id="c-sede" rows="2" placeholder="Paola (CS)&#10;Calabria"></textarea>
+    <label for="c-chi">Chi siamo</label>
+    <textarea id="c-chi" rows="3"></textarea>
+
+    <label class="interr" style="margin-top:1.1rem">
+      <input type="checkbox" id="c-foot">
+      <span class="sw" aria-hidden="true"></span>
+      <strong id="c-foot-txt">Contatti a fine pagina visibili</strong>
+    </label>
+    <label class="interr">
+      <input type="checkbox" id="c-pag">
+      <span class="sw" aria-hidden="true"></span>
+      <strong id="c-pag-txt">Pagina Contatti visibile</strong>
+    </label>
+    <p class="nota" style="margin-top:.2rem">Se nascondi la pagina, spariscono anche i link nel menu e nella home.</p>
+
+    <div class="azioni">
+      <button class="btn v" id="b-salva-contatti">Salva contatti</button>
+      <a class="btn s" href="../contatti/index.html" target="_blank" rel="noopener">Verifica sul sito ↗</a>
+    </div>
+  </section>
 </div>
 
 </div></main>
