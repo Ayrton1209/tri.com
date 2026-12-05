@@ -1,0 +1,2 @@
+# Copia in .dev.vars per lo sviluppo locale (NON committare .dev.vars)
+JWT_SECRET=cambia-questa-stringa-con-almeno-32-caratteri-casuali

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Regia e Gestione – Teleradioimmagine</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+.box{background:#fff;border:1px solid var(--linea);border-top:4px solid var(--onda);border-radius:4px;padding:1.4rem;margin-bottom:1.25rem}
+.box.prog{border-top-color:#7C3AED}
+.box h2{font-size:1.25rem;margin-bottom:.6rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+label{display:block;font-family:"Archivo",Arial,sans-serif;font-weight:700;font-size:.82rem;letter-spacing:.04em;margin:.8rem 0 .25rem;color:var(--onda)}
+input[type=text],input[type=email],input[type=password],input[type=url],input[type=date],select,textarea{width:100%;font:inherit;font-size:1rem;padding:.6rem .7rem;border:1px solid var(--linea);border-radius:3px;background:#fff}
+.azioni{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem;align-items:center}
+.btn.p{background:var(--segnale);border-color:var(--segnale);color:#fff;cursor:pointer}
+.btn.s{border-color:var(--onda);color:var(--onda);background:none;cursor:pointer}
+.btn.v{border-color:#7C3AED;color:#7C3AED;background:none;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:wait}
+#msg{position:sticky;top:4.2rem;z-index:30;padding:.75rem 1rem;border-radius:3px;margin-bottom:1rem;font-family:"Archivo",Arial,sans-serif;font-weight:700;font-size:.95rem;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+#msg.ok{background:#DDF3E4;color:#14532D;border:1px solid #86EFAC}
+#msg.err{background:#FBE0DE;color:#7A1510;border:1px solid #FCA5A5}
+.badge-ruolo{font-family:"Archivo",Arial,sans-serif;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;padding:.25rem .6rem;border-radius:3px;background:var(--cielo);color:var(--mare)}
+.badge-ruolo.prog{background:#EDE9FE;color:#5B21B6}
+.riga{display:flex;gap:.75rem;align-items:center;justify-content:space-between;padding:.65rem 0;border-bottom:1px solid var(--linea);font-size:.98rem}
+.riga-info{display:flex;align-items:center;gap:.75rem;min-width:0;flex:1}
+.riga-thumb{width:88px;height:50px;object-fit:cover;border-radius:3px;background:#000;flex:none}
+.riga-testo{min-width:0;flex:1}
+.riga-tit{font-family:"Archivo",Arial,sans-serif;font-weight:700;color:var(--mare);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.riga-sub{font-size:.82rem;color:#52667A}
+.riga-azioni{display:flex;align-items:center;gap:.5rem;flex:none}
+.pill-vis{font-family:"Archivo",Arial,sans-serif;font-size:.78rem;font-weight:700;padding:.3rem .65rem;border-radius:999px;border:1px solid;cursor:pointer}
+.pill-vis.on{background:#DDF3E4;color:#14532D;border-color:#86EFAC}
+.pill-vis.off{background:#F1F5F9;color:#475569;border-color:#CBD5E1}
+.griglia2{display:grid;grid-template-columns:2fr 1fr;gap:.6rem}
+.griglia3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:.6rem}
+.interr{display:flex;align-items:center;gap:.8rem;margin:0 0 .4rem;cursor:pointer;font-size:1.1rem;letter-spacing:0;color:var(--testo)}
+.interr input{position:absolute;opacity:0}
+.sw{width:3.4rem;height:1.9rem;border-radius:1rem;background:#8798A9;position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:.2rem;left:.2rem;width:1.5rem;height:1.5rem;border-radius:50%;background:#fff;transition:transform .2s}
+.interr input:checked+.sw{background:var(--segnale)}
+.interr input:checked+.sw::after{transform:translateX(1.5rem)}
+.riconosci{margin-top:.5rem;font-family:"Archivo",Arial,sans-serif;font-weight:700;font-size:.9rem}
+.riconosci.ok{color:#14532D}.riconosci.no{color:#7A1510}
+.filtri-arch{display:flex;gap:.5rem;flex-wrap:wrap;margin:.75rem 0}
+.filtri-arch button{font-size:.82rem;padding:.35rem .75rem}
+.filtri-arch button.attivo{background:var(--onda);color:#fff}
+@media(max-width:45rem){
+  .griglia2,.griglia3{grid-template-columns:1fr}
+  .riga{flex-direction:column;align-items:flex-start}
+  .riga-azioni{width:100%;justify-content:flex-end}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <span class="logo">Regia <span>Teleradioimmagine</span></span>
+  <nav>
+    <a href="../diretta/index.html" target="_blank" rel="noopener">Apri pagina Diretta ↗</a>
+    <a href="../index.html">Home sito</a>
+  </nav>
+</div></header>
+
+<main><div class="wrap" style="padding:1.5rem 1.25rem 3rem">
+<div id="msg" hidden></div>
+
+<!-- Login -->
+<section class="box" id="sez-login" hidden>
+  <h2>Accesso Area Riservata</h2>
+  <p class="nota" style="margin:0 0 .8rem">Accedi con le tue credenziali (Admin oppure Programmatore).</p>
+  <label for="l-email">Email</label>
+  <input type="email" id="l-email" placeholder="nome@dominio.it" autocomplete="username">
+  <label for="l-pass">Password</label>
+  <input type="password" id="l-pass" autocomplete="current-password">
+  <div class="azioni"><button class="btn p" id="b-login">Entra nel pannello</button></div>
+</section>
+
+<!-- Pannello Principale -->
+<div id="pannello" hidden>
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem">
+    <div>
+      <span id="utente-email" style="font-weight:700;font-size:.95rem"></span>
+      <span id="badge-ruolo" class="badge-ruolo">Admin</span>
+    </div>
+    <button class="btn s" id="b-esci" style="padding:.4rem .8rem;font-size:.85rem">Esci</button>
+  </div>
+
+  <!-- 1. GESTIONE DIRETTA (Admin + Programmatore) -->
+  <section class="box">
+    <h2>Diretta Consiglio Comunale & Eventi</h2>
+    <label class="interr">
+      <input type="checkbox" id="f-live">
+      <span class="sw" aria-hidden="true"></span>
+      <strong id="f-live-txt">Diretta spenta (Offline)</strong>
+    </label>
+
+    <div id="blocco-on" hidden>
+      <label for="f-tit">Titolo della diretta</label>
+      <input type="text" id="f-tit" placeholder="Es. Consiglio Comunale di Paola – Seduta del 15/12/2026" maxlength="140">
+      <label for="f-link">Link della diretta (YouTube o Facebook)</label>
+      <input type="url" id="f-link" placeholder="https://www.youtube.com/watch?v=... oppure https://www.facebook.com/...">
+      <p id="f-riconosci" class="riconosci" hidden></p>
+    </div>
+
+    <div id="blocco-off">
+      <label for="f-msg">Messaggio mostrato quando non c'è diretta (facoltativo)</label>
+      <textarea id="f-msg" rows="2" placeholder="In questo momento non siamo in diretta. Rivedi le sedute e gli eventi nell’archivio."></textarea>
+    </div>
+
+    <div class="azioni">
+      <button class="btn p" id="b-stato">Aggiorna stato diretta</button>
+      <a class="btn s" href="../diretta/index.html" target="_blank" rel="noopener">Verifica sul sito ↗</a>
+    </div>
+    <p class="nota">L'aggiornamento è immediato sul database e visibile a tutti i visitatori del sito.</p>
+  </section>
+
+  <!-- 2. GESTIONE ARCHIVIO VIDEO YOUTUBE (Admin + Programmatore) -->
+  <section class="box">
+    <h2>Archivio Video & Dirette (YouTube / Facebook)</h2>
+    <p class="nota" style="margin:0 0 .8rem">Scegli quali video del canale YouTube devono essere <strong>visibili</strong> o <strong>nascosti</strong> sul sito pubblico.</p>
+
+    <div class="azioni" style="margin-top:0;margin-bottom:1rem">
+      <button class="btn s" id="b-sync-yt">↻ Importa ultimi video dal canale YouTube</button>
+      <span id="sync-info" style="font-size:.85rem;color:#52667A"></span>
+    </div>
+
+    <details style="margin-bottom:1rem;border:1px solid var(--linea);padding:.75rem;border-radius:3px">
+      <summary style="cursor:pointer;font-family:'Archivo',Arial,sans-serif;font-weight:700;color:var(--onda)">+ Aggiungi video o diretta (YouTube o Facebook)</summary>
+      <div class="griglia3" style="margin-top:.5rem">
+        <div>
+          <label for="a-link">Link YouTube o Facebook</label>
+          <input type="text" id="a-link" placeholder="Link YouTube o Facebook (https://...)">
+        </div>
+        <div>
+          <label for="a-data">Data</label>
+          <input type="date" id="a-data">
+        </div>
+        <div>
+          <label for="a-cat">Categoria</label>
+          <select id="a-cat">
+            <option value="Consiglio Comunale">Consiglio Comunale</option>
+            <option value="Eventi">Eventi</option>
+            <option value="Speciale">Speciale</option>
+            <option value="Altro">Altro</option>
+          </select>
+        </div>
+      </div>
+      <label for="a-tit">Titolo sul sito</label>
+      <input type="text" id="a-tit" placeholder="Es. Consiglio Comunale – Seduta straordinaria">
+      <div class="azioni">
+        <button class="btn p" id="b-aggiungi">Aggiungi e pubblica subito</button>
+      </div>
+    </details>
+
+    <div class="filtri-arch">
+      <button class="btn s attivo" data-filtro="tutti">Tutti (<span id="cnt-tutti">0</span>)</button>
+      <button class="btn s" data-filtro="visibili">Visibili sul sito (<span id="cnt-vis">0</span>)</button>
+      <button class="btn s" data-filtro="nascosti">Nascosti (<span id="cnt-nas">0</span>)</button>
+    </div>
+
+    <div id="a-lista"><p class="nota">Caricamento elenco video...</p></div>
+  </section>
+
+  <!-- 3. AREA RISERVATA PROGRAMMATORE (Visibile e modificabile SOLO dal ruolo 'programmatore') -->
+  <section class="box prog" id="sez-programmatore" hidden>
+    <h2>
+      <span>Configurazione Tecnica</span>
+      <span class="badge-ruolo prog">Solo Programmatore</span>
+    </h2>
+    <p class="nota" style="margin:0 0 .8rem">Parametri tecnici del portale. L'account Admin non può visualizzare né modificare questa sezione.</p>
+
+    <label for="p-channel">ID Canale YouTube (inizia con UC...)</label>
+    <input type="text" id="p-channel" placeholder="UC...">
+
+    <label for="p-ytkey">YouTube Data API v3 Key (per importare l'intero elenco video del canale)</label>
+    <input type="password" id="p-ytkey" placeholder="AIzaSy...">
+
+    <label for="p-stream">URL Streaming Radio</label>
+    <input type="text" id="p-stream" placeholder="https://...">
+
+    <label for="p-radiopage">Pagina Radio alternativa (facoltativa)</label>
+    <input type="text" id="p-radiopage" placeholder="https://...">
+
+    <div class="azioni">
+      <button class="btn v" id="b-salva-prog">Salva configurazione tecnica</button>
+    </div>
+  </section>
+
+  <!-- 4. CONTATTI E VISIBILITÀ (solo programmatore) -->
+  <section class="box prog" id="sez-contatti" hidden>
+    <h2>
+      <span>Contatti e visibilità</span>
+      <span class="badge-ruolo prog">Solo Programmatore</span>
+    </h2>
+    <p class="nota" style="margin:0 0 .8rem">Dati mostrati nella pagina Contatti e a fine pagina. I campi lasciati vuoti non vengono mostrati.</p>
+
+    <div class="griglia2">
+      <div>
+        <label for="c-tel">Telefono</label>
+        <input type="text" id="c-tel" placeholder="+39 000 0000000" autocomplete="off">
+      </div>
+      <div>
+        <label for="c-mail">Email</label>
+        <input type="email" id="c-mail" placeholder="info@dominio.it" autocomplete="off">
+      </div>
+    </div>
+    <label for="c-sede">Sede</label>
+    <textarea id="c-sede" rows="2" placeholder="Paola (CS)&#10;Calabria"></textarea>
+    <label for="c-chi">Chi siamo</label>
+    <textarea id="c-chi" rows="3"></textarea>
+
+    <label class="interr" style="margin-top:1.1rem">
+      <input type="checkbox" id="c-foot">
+      <span class="sw" aria-hidden="true"></span>
+      <strong id="c-foot-txt">Contatti a fine pagina visibili</strong>
+    </label>
+    <label class="interr">
+      <input type="checkbox" id="c-pag">
+      <span class="sw" aria-hidden="true"></span>
+      <strong id="c-pag-txt">Pagina Contatti visibile</strong>
+    </label>
+    <p class="nota" style="margin-top:.2rem">Se nascondi la pagina, spariscono anche i link nel menu e nella home.</p>
+
+    <div class="azioni">
+      <button class="btn v" id="b-salva-contatti">Salva contatti</button>
+      <a class="btn s" href="../contatti/index.html" target="_blank" rel="noopener">Verifica sul sito ↗</a>
+    </div>
+  </section>
+</div>
+
+</div></main>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/link.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

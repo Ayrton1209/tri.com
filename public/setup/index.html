@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Creazione utenti</title>
+<style>body{font-family:Arial,sans-serif;max-width:420px;margin:2rem auto;padding:0 1rem}label{display:block;margin-top:1rem;font-weight:700}
+input,select,button{width:100%;padding:.6rem;font-size:1rem;margin-top:.3rem;box-sizing:border-box}button{margin-top:1.5rem;cursor:pointer}#m{margin-top:1rem;font-weight:700}</style></head>
+<body><h1>Creazione utenti</h1>
+<p>Pagina temporanea. Funziona solo finché su Cloudflare esiste il segreto <code>SETUP_KEY</code>: dopo aver creato gli utenti, eliminalo.</p>
+<label>Chiave di setup (SETUP_KEY)<input id="k" type="password" autocomplete="off"></label>
+<label>Email<input id="e" type="email" autocomplete="off"></label>
+<label>Password (min. 10 caratteri)<input id="p" type="password" autocomplete="new-password"></label>
+<label>Ruolo<select id="r"><option value="programmatore">Programmatore</option><option value="admin">Admin (regia)</option></select></label>
+<button id="b">Crea / aggiorna utente</button><div id="m"></div>
+<script>
+document.getElementById("b").onclick=function(){
+  var m=document.getElementById("m"); m.textContent="Attendi…";
+  fetch("/api/setup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+    key:document.getElementById("k").value,email:document.getElementById("e").value,
+    password:document.getElementById("p").value,role:document.getElementById("r").value})})
+  .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d};});})
+  .then(function(x){m.textContent=x.ok?"✓ Utente salvato. Puoi crearne un altro.":"✗ "+(x.d.error||"Errore");if(x.ok)document.getElementById("p").value="";})
+  .catch(function(){m.textContent="✗ Errore di rete";});
+};
+</script></body></html>
