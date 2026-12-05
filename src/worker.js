@@ -117,6 +117,24 @@ async function getContatti(env) {
   return r ? { ...r, mostra_footer: !!r.mostra_footer, mostra_pagina: !!r.mostra_pagina } : null;
 }
 
+/* ---------- radio: ripropone in HTTPS lo stream (anche se la sorgente è http://) ---------- */
+async function proxyRadio(env) {
+  const cfg = await env.DB.prepare("select stream_url from site_config where id = 1").first();
+  const sorgente = cfg && cfg.stream_url;
+  if (!/^https?:\/\//i.test(sorgente || "")) throw new HttpError(404, "Streaming non configurato");
+  let up;
+  try { up = await fetch(sorgente, { headers: { "user-agent": "teleradioimmagine-sito" } }); }
+  catch (e) { throw new HttpError(502, "Streaming non raggiungibile"); }
+  if (!up.ok || !up.body) throw new HttpError(502, "Streaming non disponibile (HTTP " + up.status + ")");
+  return new Response(up.body, {
+    headers: {
+      "content-type": up.headers.get("content-type") || "audio/mpeg",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+    },
+  });
+}
+
 /* ---------- login ---------- */
 async function login(req, env) {
   const ip = req.headers.get("cf-connecting-ip") || "?";
@@ -235,6 +253,7 @@ async function route(req, env, url) {
     if (p === "/api/archivio") return json(await getArchivioPubblico(env));
     if (p === "/api/config") return json(await getConfigPubblica(env));
     if (p === "/api/contatti") return json(await getContatti(env));
+    if (p === "/api/radio") return proxyRadio(env);
   }
   if (p === "/api/setup" && m === "POST") return creaUtente(req, env);
   if (p === "/api/login" && m === "POST") return login(req, env);
