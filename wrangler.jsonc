@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "tri-com",
-      "database_id": "INCOLLA-QUI-L-ID-DEL-DATABASE",
+      "database_id": "0e7386c3-fa9e-4d3c-9028-156ecd97f993",
       "migrations_dir": "migrations"
     }
   ],
